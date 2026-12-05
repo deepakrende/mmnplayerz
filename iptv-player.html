@@ -149,6 +149,17 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
 #exb{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem 1.25rem;background:#3a2c14;border-bottom:1px solid #7a5a22;color:#ffd9a0;font-size:.9rem}
 #exb span{flex:1;min-width:12rem}#exb button{padding:.35rem .8rem;font-size:.85rem}
 @media(min-width:901px){body.hasb #vwrap,body.hasb .now{width:min(100%,calc((100dvh - 15rem)*16/9))}}
+.lbl{display:none}
+.mm{position:relative}.mm summary{list-style:none;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:12px}.mm summary::-webkit-details-marker{display:none}.mm summary:hover{background:var(--raise);border-color:#3b4682}
+.mm .menu{display:none;position:absolute;right:0;top:calc(100% + .4rem);z-index:20;min-width:15rem;flex-direction:column;gap:.15rem;background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:.4rem;box-shadow:0 14px 40px #000a}
+.mm[open] .menu{display:flex}.ctl .mm .menu{top:auto;bottom:calc(100% + .4rem)}
+.mm .menu .ib{display:flex;align-items:center;justify-content:flex-start;gap:.7rem;width:auto;height:auto;padding:.65rem .8rem;border:0;background:none;white-space:nowrap}.mm .menu .ib:hover{background:var(--raise)}
+.mm .lbl{display:inline;font-weight:500}
+.mm .menu #pip,.mm .menu #hand,.mm .menu #vlc{display:flex}body:not(.pl) .mm .menu #hand{display:none}
+#thr{display:grid}body.theatre #thr{background:var(--acc);border-color:var(--acc);color:#140e40}
+@media(min-width:901px){body.theatre main{grid-template-columns:minmax(0,1fr)}body.theatre .panel{display:none}body.theatre #vwrap,body.theatre .now{width:min(100%,calc((100dvh - 9rem)*16/9))}body.theatre.hasb #vwrap,body.theatre.hasb .now{width:min(100%,calc((100dvh - 12rem)*16/9))}}
+@media(max-width:900px){#thr{display:none}.mm .menu #pip{display:none}.ctl{overflow:visible;flex-wrap:wrap;justify-content:flex-end;gap:.3rem}.ctl .ib{width:2.3rem;height:2.3rem}.ctl .mm .menu{right:0}}
+@media(max-width:900px){#welcome{overflow:auto;padding:.8rem}.wc h2{margin-bottom:.6rem}.wc>p,.wc small{display:none}.wb{margin-bottom:0}.wb .big{padding:.55rem .9rem;font-size:.9rem}#cw{margin-bottom:0}}
 </style>
 </head>
 <body>
@@ -159,12 +170,10 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
   <button class="pri" id="go">Load</button>
  </div>
  <div class="tools">
-  <button class="ib" id="file" title="Open playlist file" aria-label="Open playlist file"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
-  <button class="ib" id="paste" title="Paste M3U text" aria-label="Paste M3U text"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></svg></button>
-  <span id="acc" hidden><a id="accT" href="/me" title="My access: devices, data used, sign in a TV"></a> <a id="meM" href="/me">My access</a> <a href="/logout">Sign out</a></span>
+      <span id="acc" hidden><a id="accT" href="/me" title="My access: devices, data used, sign in a TV"></a> <a id="meM" href="/me">My access</a> <a href="/logout">Sign out</a></span>
   <button id="inst" hidden>Install app</button>
-  <button class="ib" id="kb" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><span style="font-weight:700">?</span></button>
-  <button id="xt">Xtream login</button>
+    <button id="xt">Xtream login</button>
+  <details class="mm"><summary class="ib" aria-label="More options" title="More"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="menu"><button class="ib" id="file" title="Open playlist file" aria-label="Open playlist file"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">Open playlist file</span></button><button class="ib" id="paste" title="Paste M3U text" aria-label="Paste M3U text"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></svg><span class="lbl">Paste M3U text</span></button><button class="ib" id="kb" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><span style="font-weight:700">?</span><span class="lbl">Keyboard shortcuts</span></button></div></details>
  </div>
  <input id="fi" type="file" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl" hidden>
 </header>
@@ -202,11 +211,10 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
     <button class="ib rp" id="golive" title="Back to live (End)" aria-label="Back to live"><span>LIVE</span></button>
     <button class="ib" id="prev" title="Previous channel (↑)" aria-label="Previous channel"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 20 9 12l10-8zM5 4v16"/></svg></button>
     <button class="ib" id="next" title="Next channel (↓)" aria-label="Next channel"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 4 10 8-10 8zM19 4v16"/></svg></button>
-    <button class="ib" id="pip" title="Picture in picture (P)" aria-label="Picture in picture"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="6" height="4" rx="1"/></svg></button>
+    <button class="ib" id="thr" title="Hide or show the channel list (T)" aria-label="Hide or show the channel list"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
     <button class="ib" id="fs" title="Fullscreen (F)" aria-label="Fullscreen"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-    <button class="ib" id="hand" title="Continue on another device" aria-label="Continue on another device"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="14" height="10" rx="2"/><path d="M8 19h2M6 15v4"/><rect x="17" y="9" width="5" height="11" rx="1.5"/></svg></button>
-    <button class="ib" id="vlc" title="Copy a link to open this channel in VLC" aria-label="Copy VLC link"><span style="font-weight:700;font-size:.8rem;letter-spacing:.3px">VLC</span></button>
-   </div>
+    <details class="mm"><summary class="ib" aria-label="More player options" title="More"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="menu"><button class="ib" id="pip" title="Picture in picture (P)" aria-label="Picture in picture"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="6" height="4" rx="1"/></svg><span class="lbl">Picture in picture</span></button><button class="ib" id="hand" title="Continue on another device" aria-label="Continue on another device"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="14" height="10" rx="2"/><path d="M8 19h2M6 15v4"/><rect x="17" y="9" width="5" height="11" rx="1.5"/></svg><span class="lbl">Continue on another device</span></button><button class="ib" id="vlc" title="Copy a link to open this channel in VLC" aria-label="Copy VLC link"><span style="font-weight:700;font-size:.8rem;letter-spacing:.3px">VLC</span><span class="lbl">Copy VLC link</span></button></div></details>
+                   </div>
   </div>
  </section>
  <aside class="panel">
@@ -251,7 +259,7 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
  <div id="hmsg" role="status" style="min-height:1.2rem;font-size:.85rem;color:var(--err)"></div>
  <div class="acts"><button type="button" class="pri" id="hcopy">Copy link</button><button type="button" id="hclose">Close</button></div>
 </dialog>
-<dialog id="kdlg"><h3>Keyboard shortcuts</h3><dl class="keys"><dt>↑ ↓</dt><dd>Previous or next channel</dd><dt>← → or J L</dt><dd>Back or forward 10 seconds</dd><dt>Space</dt><dd>Play or pause</dd><dt>End</dt><dd>Jump back to live</dd><dt>F</dt><dd>Fullscreen</dd><dt>P</dt><dd>Picture-in-picture</dd><dt>M</dt><dd>Mute</dd><dt>0</dt><dd>Start a movie or episode over</dd><dt>Enter / OK</dt><dd>Open the channel list. Arrows then move around it. Back or Esc returns to the video</dd><dt>?</dt><dd>Show this list</dd></dl><div class="acts"><button class="pri" onclick="this.closest('dialog').close()">Close</button></div></dialog>
+<dialog id="kdlg"><h3>Keyboard shortcuts</h3><dl class="keys"><dt>↑ ↓</dt><dd>Previous or next channel</dd><dt>← → or J L</dt><dd>Back or forward 10 seconds</dd><dt>Space</dt><dd>Play or pause</dd><dt>End</dt><dd>Jump back to live</dd><dt>F</dt><dd>Fullscreen</dd><dt>P</dt><dd>Picture-in-picture</dd><dt>M</dt><dd>Mute</dd><dt>T</dt><dd>Hide or show the channel list</dd><dt>0</dt><dd>Start a movie or episode over</dd><dt>Enter / OK</dt><dd>Open the channel list. Arrows then move around it. Back or Esc returns to the video</dd><dt>?</dt><dd>Show this list</dd></dl><div class="acts"><button class="pri" onclick="this.closest('dialog').close()">Close</button></div></dialog>
 
 <script>
 (function(){
@@ -329,6 +337,12 @@ function renderCW(){const b=$('cw'),l=hlist().slice(0,4);b.hidden=!l.length;if(!
 b.innerHTML='<h3>Continue watching</h3>'+l.map((x,i)=>'<button data-h="'+i+'"><span class="lg" data-ini="'+esc((x.name.match(/[A-Za-z0-9]/)||['•'])[0].toUpperCase())+'"></span><span class="n">'+esc(x.series?x.series+' · '+x.name:x.name)+'<small>'+(x.kind==='live'?'Live channel':x.done?'Watched':x.d&&x.t>=15?'Resume at '+fmtT(x.t):'Movie or episode')+'</small>'+(x.d&&x.t>0&&!x.done?'<i class="pg"><b style="width:'+Math.min(100,Math.round(100*x.t/x.d))+'%"></b></i>':'')+'</span></button>').join('')}
 $('cw').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const x=hlist()[+b.dataset.h];if(!x)return;playUrl(x.url,(x.series?x.series+' · ':'')+x.name,x.kind!=='live',{name:x.name,kind:x.kind,series:x.series,url:x.url,group:x.group,logo:x.logo})};
 $('kb').onclick=()=>$('kdlg').showModal();
+try{if(localStorage.getItem('mmn_thr')==='1')document.body.classList.add('theatre')}catch(e){}
+const setThr=on=>{document.body.classList.toggle('theatre',on);try{localStorage.setItem('mmn_thr',on?'1':'0')}catch(e){}};
+$('thr').onclick=()=>setThr(!document.body.classList.contains('theatre'));
+document.addEventListener('click',e=>document.querySelectorAll('details.mm[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.menu button'))d.open=false}));
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.mm[open]').forEach(d=>d.open=false)});
+
 $('xt').addEventListener('click',()=>{$('xshow').checked=false;$('xp').type='password'});
 $('xshow').onchange=()=>{$('xp').type=$('xshow').checked?'text':'password'};
 $('xtest').onclick=async()=>{
@@ -366,7 +380,7 @@ document.addEventListener('keydown',e=>{
   const n=spNext(a.closest('li[tabindex]')||a,dir);e.preventDefault();e.stopImmediatePropagation();
   if(n)n.focus();else if(dir==='L')v.focus();
   return}
- if(k==='Enter'&&(a===document.body||a===v||a===$('vwrap'))){e.preventDefault();e.stopImmediatePropagation();(list.querySelector('li.on')||list.querySelector('li[tabindex]')||$('q')).focus()}
+ if(k==='Enter'&&(a===document.body||a===v||a===$('vwrap'))){e.preventDefault();e.stopImmediatePropagation();setThr(false);(list.querySelector('li.on')||list.querySelector('li[tabindex]')||$('q')).focus()}
 },true);
 
 function skel(){$('empty').style.display='none';list.className='';list.innerHTML=Array(9).fill('<li class="sk" aria-hidden="true"><span class="lg"></span><span class="n"><b></b><small></small></span><span></span></li>').join('')}
@@ -795,6 +809,7 @@ document.addEventListener('keydown',e=>{
  else if(k==='End'&&isLiveNow()){e.preventDefault();goLive()}
  else if(k==='p'||k==='P')$('pip').click();
  else if(k==='?'&&!$('kdlg').open)$('kdlg').showModal();
+ else if(k==='t'||k==='T')$('thr').click();
  else if(k===' '){e.preventDefault();v.paused?v.play():v.pause()}
 });
 /* ---------- Sections (Live TV, Movies, Series, Sports) ---------- */
