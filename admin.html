@@ -85,6 +85,7 @@ pre.msg{white-space:pre-wrap;background:#0d1328;border:1px solid var(--line);bor
 }
 :root{color-scheme:dark}body{font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.logo b,h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif}
 button.tile{text-align:left;font:inherit;color:inherit;cursor:pointer}button.tile:hover{border-color:var(--acc)}
+a.bl{display:inline-block;background:var(--raise);border:1px solid var(--line);border-radius:9px;padding:8px 13px;color:var(--text);text-decoration:none}a.bl:hover{border-color:var(--acc)}
 </style>
 </head>
 <body>
@@ -104,6 +105,7 @@ button.tile{text-align:left;font:inherit;color:inherit;cursor:pointer}button.til
   <header>
    <div class="logo"><i></i><b>MMN</b><span>Admin</span></div>
    <span id="saved" class="banner ok" hidden>Saved on disk</span>
+   <a id="bk" class="bl" href="/admin/api/backup" download>Back up</a><button id="rs">Restore…</button><input id="rf" type="file" accept=".json,application/json" hidden>
    <button id="add" class="pri">+ Add member</button>
    <button id="out">Log out</button>
   </header>
@@ -232,7 +234,7 @@ function ago(ms,now){if(!ms)return'never';const s=Math.max(0,Math.round((now-ms)
 
 async function load(){
  let st;try{st=await api('GET','/admin/api/state')}catch(e){if(e.message!=='login')toast(e.message,true);return}
- members=st.members;showApp();renderStore(st.storage);render(st.now);
+ members=st.members;showApp();renderStore(st.storage);render(st.now);nudge();
 }
 function renderStore(s){
  const b=$('storebanner'),ok=$('saved');b.textContent='';ok.hidden=true;
@@ -420,6 +422,15 @@ $('tsoon').onclick=()=>{$('flt').value='soon';render(Date.now())};
 document.addEventListener('click',e=>document.querySelectorAll('details[open]').forEach(d=>{if(!d.contains(e.target))d.open=false}));
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details[open]').forEach(d=>d.open=false);
  if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!$('app').hidden&&!document.querySelector('dialog[open]')){e.preventDefault();setTab('m');$('q').focus()}});
+$('bk').onclick=()=>lsSet('mmn_bk',String(Date.now()));
+$('rs').onclick=()=>$('rf').click();
+$('rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ let j;try{j=JSON.parse(await f.text())}catch(x){toast('That file is not a valid backup.',true);return}
+ const n=Array.isArray(j.members)?j.members.length:0;
+ if(!n){toast('That file is not an MMN backup.',true);return}
+ if(!confirm('Restore '+n+' member'+(n>1?'s':'')+' from this file? This replaces your current list of '+members.length+'. People whose codes are not in the file are signed out. Your current list is kept as a .bak file on the server disk.'))return;
+ try{const r=await api('POST','/admin/api/restore',j);toast('Restored '+r.count+' member'+(r.count>1?'s':'')+(r.skipped?' ('+r.skipped+' skipped)':''));await load()}catch(x){if(x.message!=='login')toast(x.message,true)}};
+function nudge(){if(!members.length)return;const t=+lsGet('mmn_bk','0');if(t&&Date.now()-t<14*864e5)return;const d=document.createElement('div');d.className='banner warn';d.textContent=t?'Your last backup was over 2 weeks ago. Press Back up to download a fresh copy.':'You have not backed up your members yet. Press Back up to download a copy, so a bad deploy or disk problem cannot lose them. The file contains access codes, so keep it private.';$('storebanner').appendChild(d)}
 $('q').oninput=()=>render(Date.now());$('flt').onchange=()=>render(Date.now());
 load();
 </script>
