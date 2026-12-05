@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0b1020;--bg2:#10162b;--panel:#141b33;--raise:#1d2547;--line:#27305a;--text:#edf0ff;--dim:#8f99c4;--acc:#8b7bff;--acc2:#bdb3ff;--live:#ff4d6d;--err:#ff7a8a;
+:root{--bg:#0b1020;--bg2:#10162b;--panel:#141b33;--raise:#1d2547;--line:#27305a;--text:#edf0ff;--dim:#8f99c4;--acc:#8b7bff;--acc2:#bdb3ff;--live:#ff4d6d;--err:#ff7a8a;--ok:#5fd6a0;
 --fd:"Bricolage Grotesque","Avenir Next","Segoe UI Variable Display",system-ui,sans-serif;--fb:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 *{box-sizing:border-box}[hidden]{display:none!important}
 html{font-size:16px}@media(min-width:1700px){html{font-size:19px}}
@@ -145,6 +145,10 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
 @media(min-width:1700px){main{grid-template-columns:minmax(0,1fr) clamp(28rem,32vw,38rem)}#list li{padding:.75rem .8rem;margin:.15rem .6rem}.lg{width:3.6rem;height:3.6rem}:focus-visible{outline-width:4px}.chip{padding:.5rem 1.1rem}}
 @media(max-width:900px){.now{flex-wrap:wrap}.meta{flex:1 1 calc(100% - 4rem)}.ctl{flex:1 1 100%;overflow-x:auto;scrollbar-width:none;padding-bottom:.2rem}.ctl::-webkit-scrollbar{display:none}.ctl .ib{flex:none;width:2.4rem;height:2.4rem}#cw button:nth-of-type(n+3){display:none}.wc h2{font-size:1.5rem}}
 @media(max-width:560px){.brand{font-size:1.2rem}.mark{width:1.7rem;height:1.7rem}.tools{gap:.35rem}.tools .ib{width:2.3rem;height:2.3rem}#xt{padding:.45rem .7rem;font-size:.9rem}.top{padding:.5rem .7rem}}
+.acts{flex-wrap:wrap}
+#exb{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem 1.25rem;background:#3a2c14;border-bottom:1px solid #7a5a22;color:#ffd9a0;font-size:.9rem}
+#exb span{flex:1;min-width:12rem}#exb button{padding:.35rem .8rem;font-size:.85rem}
+@media(min-width:901px){body.hasb #vwrap,body.hasb .now{width:min(100%,calc((100dvh - 15rem)*16/9))}}
 </style>
 </head>
 <body>
@@ -164,6 +168,7 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
  </div>
  <input id="fi" type="file" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl" hidden>
 </header>
+<div id="exb" role="status" hidden><span id="exbt"></span><button id="excopy">Copy renewal message</button><button id="exx" aria-label="Dismiss">×</button></div>
 <main>
  <section class="stage">
   <div id="vwrap">
@@ -231,9 +236,10 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
   <div class="row">
    <label class="fld">Stream format<select id="xfmt"><option value="m3u8">HLS (.m3u8)</option><option value="ts">MPEG-TS (.ts)</option></select></label>
   </div>
+  <label class="chk"><input type="checkbox" id="xshow"> Show password</label>
   <label class="chk"><input type="checkbox" id="xrem" checked> Remember on this device</label>
   <div id="xmsg"></div>
-  <div class="acts"><button type="button" id="xout" title="Remove the saved login from this device">Forget login</button><button value="x">Close</button><button type="button" class="pri" id="xgo">Connect</button></div>
+  <div class="acts"><button type="button" id="xout" title="Remove the saved login from this device">Forget login</button><button value="x">Close</button><button type="button" id="xtest">Test connection</button><button type="button" class="pri" id="xgo">Connect</button></div>
  </form>
 </dialog>
 
@@ -323,6 +329,23 @@ function renderCW(){const b=$('cw'),l=hlist().slice(0,4);b.hidden=!l.length;if(!
 b.innerHTML='<h3>Continue watching</h3>'+l.map((x,i)=>'<button data-h="'+i+'"><span class="lg" data-ini="'+esc((x.name.match(/[A-Za-z0-9]/)||['•'])[0].toUpperCase())+'"></span><span class="n">'+esc(x.series?x.series+' · '+x.name:x.name)+'<small>'+(x.kind==='live'?'Live channel':x.done?'Watched':x.d&&x.t>=15?'Resume at '+fmtT(x.t):'Movie or episode')+'</small>'+(x.d&&x.t>0&&!x.done?'<i class="pg"><b style="width:'+Math.min(100,Math.round(100*x.t/x.d))+'%"></b></i>':'')+'</span></button>').join('')}
 $('cw').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const x=hlist()[+b.dataset.h];if(!x)return;playUrl(x.url,(x.series?x.series+' · ':'')+x.name,x.kind!=='live',{name:x.name,kind:x.kind,series:x.series,url:x.url,group:x.group,logo:x.logo})};
 $('kb').onclick=()=>$('kdlg').showModal();
+$('xt').addEventListener('click',()=>{$('xshow').checked=false;$('xp').type='password'});
+$('xshow').onchange=()=>{$('xp').type=$('xshow').checked?'text':'password'};
+$('xtest').onclick=async()=>{
+ let s=$('xs').value.trim(),u=$('xu').value.trim(),p=$('xp').value.trim();
+ if(!s||!u||!p){xm('Enter the server URL, username and password.',1);return}
+ if(!/^https?:\/\//i.test(s))s='http://'+s;
+ s=s.replace(/\/(player_api|get|c|portal|panel_api)\.php.*$/i,'').replace(/\/c\/?$/,'').replace(/\/+$/,'');
+ $('xtest').disabled=true;xm('Testing…');
+ try{
+  const info=await getJson(s+'/player_api.php?username='+encodeURIComponent(u)+'&password='+encodeURIComponent(p)),ui=info&&info.user_info;
+  if(!ui||String(ui.auth)!=='1')throw new Error('Login failed. Check the username and password.');
+  const exp=ui.exp_date?new Date(ui.exp_date*1000).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'no end date';
+  xm('This login works. Account '+(ui.status||'active')+', ends '+exp+', '+(ui.active_cons||0)+' of '+(ui.max_connections||'?')+' connections in use.');$('xmsg').style.color='var(--ok)';
+ }catch(e){xm(e instanceof TypeError?'Could not reach the server. Check the address and that the provider is online.':e.message,1)}
+ finally{$('xtest').disabled=false}
+};
+
 let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('inst').hidden=false});
 $('inst').onclick=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(x){}dip=null;$('inst').hidden=true};
 addEventListener('appinstalled',()=>{$('inst').hidden=true});
@@ -886,6 +909,15 @@ $('xgo').onclick=async()=>{
 };
 
 /* ---- access code session: show who/when, and go back to the gate if access ended ---- */
+function expBanner(s,d){
+ const b=$('exb'),key='mmn_exx';let off=false;try{off=localStorage.getItem(key)===new Date().toDateString()}catch(e){}
+ const hide=h=>{b.hidden=h;document.body.classList.toggle('hasb',!h)};
+ if(d>3||off){hide(true);return}
+ $('exbt').textContent=d<=1?'Your access ends within a day. Ask for a renewal so you keep watching.':'Your access ends in '+d+' days. Ask for a renewal so you keep watching.';
+ $('excopy').textContent='Copy renewal message';
+ $('excopy').onclick=async()=>{const m='Hi, my MMN access'+(s.name?' ('+s.name+')':'')+' ends on '+new Date(s.expires).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+'. Please renew it.';try{await navigator.clipboard.writeText(m);$('excopy').textContent='Copied'}catch(e){prompt('Copy this message and send it to the owner:',m)}};
+ $('exx').onclick=()=>{hide(true);try{localStorage.setItem(key,new Date().toDateString())}catch(e){}};
+ hide(false)}
 async function checkSession(){
  if(!window.IPTV_PROXY)return;
  try{
@@ -894,8 +926,8 @@ async function checkSession(){
   const s=await r.json();
   const box=$('acc');if(!s.name){box.hidden=true;return}
   let t=s.name;
-  if(s.expires){const d=Math.ceil((s.expires-Date.now())/86400000);t+=' · '+(d>90?'until '+new Date(s.expires).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):d>1?d+' days left':d===1?'1 day left':'expires today');box.classList.toggle('soon',d<=3)}
-  $('accT').textContent=t;box.hidden=false;
+  if(s.expires){const d=Math.ceil((s.expires-Date.now())/86400000);t+=' · '+(d>90?'until '+new Date(s.expires).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):d>1?d+' days left':d===1?'1 day left':'expires today');box.classList.toggle('soon',d<=3);expBanner(s,d)}
+  $('accT').textContent=t;box.hidden=false;if(!s.expires)$('exb').hidden=true;
  }catch(e){}
 }
 checkSession();setInterval(checkSession,300000);
