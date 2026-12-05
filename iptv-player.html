@@ -136,6 +136,15 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
 .sk{cursor:default!important}.sk .lg,.sk .n b,.sk .n small{background:linear-gradient(90deg,#1d2547 25%,#27305a 50%,#1d2547 75%) 0 0/200% 100%;animation:sh 1.2s linear infinite;border-radius:.6rem}
 .sk .n b{display:block;height:.9rem;width:70%}.sk .n small{height:.6rem;width:40%;margin-top:.4rem}
 #empty .pri{margin-top:.8rem}
+#cw{margin:0 0 1.2rem;text-align:left}#cw h3{margin:0 0 .5rem;font:700 1rem var(--fd);color:var(--dim)}
+#cw button{display:flex;align-items:center;gap:.7rem;width:100%;margin:0 0 .4rem;padding:.5rem .7rem;text-align:left;border-radius:.9rem}
+#cw .n{flex:1}#cw .pg{display:block;height:3px;margin-top:.3rem;background:var(--line);border-radius:2px;overflow:hidden}#cw .pg b{display:block;height:100%;background:var(--acc)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1rem;margin:0}.keys dt{font:600 .85rem ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:.5rem;padding:.15rem .5rem;justify-self:start}.keys dd{margin:0;color:var(--dim);align-self:center}
+#list li:focus-visible{background:var(--raise);box-shadow:inset 0 0 0 3px var(--acc2)}
+@media(pointer:coarse){#kb{display:none}}
+@media(min-width:1700px){main{grid-template-columns:minmax(0,1fr) clamp(28rem,32vw,38rem)}#list li{padding:.75rem .8rem;margin:.15rem .6rem}.lg{width:3.6rem;height:3.6rem}:focus-visible{outline-width:4px}.chip{padding:.5rem 1.1rem}}
+@media(max-width:900px){.now{flex-wrap:wrap}.meta{flex:1 1 calc(100% - 4rem)}.ctl{flex:1 1 100%;overflow-x:auto;scrollbar-width:none;padding-bottom:.2rem}.ctl::-webkit-scrollbar{display:none}.ctl .ib{flex:none;width:2.4rem;height:2.4rem}#cw button:nth-of-type(n+3){display:none}.wc h2{font-size:1.5rem}}
+@media(max-width:560px){.brand{font-size:1.2rem}.mark{width:1.7rem;height:1.7rem}.tools{gap:.35rem}.tools .ib{width:2.3rem;height:2.3rem}#xt{padding:.45rem .7rem;font-size:.9rem}.top{padding:.5rem .7rem}}
 </style>
 </head>
 <body>
@@ -149,6 +158,7 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
   <button class="ib" id="file" title="Open playlist file" aria-label="Open playlist file"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
   <button class="ib" id="paste" title="Paste M3U text" aria-label="Paste M3U text"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></svg></button>
   <span id="acc" hidden><a id="accT" href="/me" title="My access: devices, data used, sign in a TV"></a> <a id="meM" href="/me">My access</a> <a href="/logout">Sign out</a></span>
+  <button class="ib" id="kb" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><span style="font-weight:700">?</span></button>
   <button id="xt">Xtream login</button>
  </div>
  <input id="fi" type="file" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl" hidden>
@@ -170,6 +180,7 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
       <button class="big" data-do="paste">Paste an M3U playlist</button>
       <button class="big" data-do="file">Open a playlist file</button>
      </div>
+     <div id="cw" hidden></div>
      <small>MMN plays only what you load. Use playlists you are licensed to watch.</small>
     </div>
    </div>
@@ -233,6 +244,7 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
  <div id="hmsg" role="status" style="min-height:1.2rem;font-size:.85rem;color:var(--err)"></div>
  <div class="acts"><button type="button" class="pri" id="hcopy">Copy link</button><button type="button" id="hclose">Close</button></div>
 </dialog>
+<dialog id="kdlg"><h3>Keyboard shortcuts</h3><dl class="keys"><dt>↑ ↓</dt><dd>Previous or next channel</dd><dt>← → or J L</dt><dd>Back or forward 10 seconds</dd><dt>Space</dt><dd>Play or pause</dd><dt>End</dt><dd>Jump back to live</dd><dt>F</dt><dd>Fullscreen</dd><dt>P</dt><dd>Picture-in-picture</dd><dt>M</dt><dd>Mute</dd><dt>0</dt><dd>Start a movie or episode over</dd><dt>?</dt><dd>Show this list</dd></dl><div class="acts"><button class="pri" onclick="this.closest('dialog').close()">Close</button></div></dialog>
 
 <script>
 (function(){
@@ -304,8 +316,12 @@ function setChannels(arr,tab){
  const gs=[...new Set(arr.map(c=>c.group))].sort();
  $('grp').innerHTML='<option value="">All groups</option><option value="__fav">★ Favorites</option>'+gs.map(g=>'<option>'+esc(g)+'</option>').join('');
  chips();$('whead').textContent='Pick a channel';$('wtext').textContent=arr.length+' channels ready. Choose one from the list.';$('wb').hidden=true;$('welcome').hidden=!!sess;
- render();status('');warmLibs();setTimeout(()=>{if(!/^Resumed/.test(st.textContent))status('')},2500);
+ render();renderCW();status('');warmLibs();setTimeout(()=>{if(!/^Resumed/.test(st.textContent))status('')},2500);
 }
+function renderCW(){const b=$('cw'),l=hlist().slice(0,4);b.hidden=!l.length;if(!l.length)return;
+b.innerHTML='<h3>Continue watching</h3>'+l.map((x,i)=>'<button data-h="'+i+'"><span class="lg" data-ini="'+esc((x.name.match(/[A-Za-z0-9]/)||['•'])[0].toUpperCase())+'"></span><span class="n">'+esc(x.series?x.series+' · '+x.name:x.name)+'<small>'+(x.kind==='live'?'Live channel':x.done?'Watched':x.d&&x.t>=15?'Resume at '+fmtT(x.t):'Movie or episode')+'</small>'+(x.d&&x.t>0&&!x.done?'<i class="pg"><b style="width:'+Math.min(100,Math.round(100*x.t/x.d))+'%"></b></i>':'')+'</span></button>').join('')}
+$('cw').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const x=hlist()[+b.dataset.h];if(!x)return;playUrl(x.url,(x.series?x.series+' · ':'')+x.name,x.kind!=='live',{name:x.name,kind:x.kind,series:x.series,url:x.url,group:x.group,logo:x.logo})};
+$('kb').onclick=()=>$('kdlg').showModal();
 function skel(){$('empty').style.display='none';list.className='';list.innerHTML=Array(9).fill('<li class="sk" aria-hidden="true"><span class="lg"></span><span class="n"><b></b><small></small></span><span></span></li>').join('')}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function loadText(t){
@@ -731,6 +747,7 @@ document.addEventListener('keydown',e=>{
  else if(k==='ArrowRight'||k==='l'||k==='L'){e.preventDefault();seekBy(10)}
  else if(k==='End'&&isLiveNow()){e.preventDefault();goLive()}
  else if(k==='p'||k==='P')$('pip').click();
+ else if(k==='?'&&!$('kdlg').open)$('kdlg').showModal();
  else if(k===' '){e.preventDefault();v.paused?v.play():v.pause()}
 });
 /* ---------- Sections (Live TV, Movies, Series, Sports) ---------- */
@@ -870,7 +887,7 @@ $('xout').onclick=()=>{try{localStorage.removeItem('iptv_xt')}catch(e){}acct=nul
   if(!acct){status('Could not sign in automatically: '+($('xmsg').textContent||'unknown error')+' Open Xtream login to check your details.','err');setTimeout(()=>{if(!acct)status('')},9000)}
  });
 })();
-render();
+render();renderCW();
 })();
 </script>
 </body>
