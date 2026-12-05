@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MMN</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238b7bff'/%3E%3Cpath d='M12 9v14l11-7z' fill='%23140e40'/%3E%3C/svg%3E"><meta name="theme-color" content="#0b1020">
+<title>MMN</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238b7bff'/%3E%3Cpath d='M12 9v14l11-7z' fill='%23140e40'/%3E%3C/svg%3E"><meta name="theme-color" content="#0b1020"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -158,6 +158,7 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
   <button class="ib" id="file" title="Open playlist file" aria-label="Open playlist file"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></button>
   <button class="ib" id="paste" title="Paste M3U text" aria-label="Paste M3U text"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></svg></button>
   <span id="acc" hidden><a id="accT" href="/me" title="My access: devices, data used, sign in a TV"></a> <a id="meM" href="/me">My access</a> <a href="/logout">Sign out</a></span>
+  <button id="inst" hidden>Install app</button>
   <button class="ib" id="kb" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><span style="font-weight:700">?</span></button>
   <button id="xt">Xtream login</button>
  </div>
@@ -244,7 +245,7 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
  <div id="hmsg" role="status" style="min-height:1.2rem;font-size:.85rem;color:var(--err)"></div>
  <div class="acts"><button type="button" class="pri" id="hcopy">Copy link</button><button type="button" id="hclose">Close</button></div>
 </dialog>
-<dialog id="kdlg"><h3>Keyboard shortcuts</h3><dl class="keys"><dt>↑ ↓</dt><dd>Previous or next channel</dd><dt>← → or J L</dt><dd>Back or forward 10 seconds</dd><dt>Space</dt><dd>Play or pause</dd><dt>End</dt><dd>Jump back to live</dd><dt>F</dt><dd>Fullscreen</dd><dt>P</dt><dd>Picture-in-picture</dd><dt>M</dt><dd>Mute</dd><dt>0</dt><dd>Start a movie or episode over</dd><dt>?</dt><dd>Show this list</dd></dl><div class="acts"><button class="pri" onclick="this.closest('dialog').close()">Close</button></div></dialog>
+<dialog id="kdlg"><h3>Keyboard shortcuts</h3><dl class="keys"><dt>↑ ↓</dt><dd>Previous or next channel</dd><dt>← → or J L</dt><dd>Back or forward 10 seconds</dd><dt>Space</dt><dd>Play or pause</dd><dt>End</dt><dd>Jump back to live</dd><dt>F</dt><dd>Fullscreen</dd><dt>P</dt><dd>Picture-in-picture</dd><dt>M</dt><dd>Mute</dd><dt>0</dt><dd>Start a movie or episode over</dd><dt>Enter / OK</dt><dd>Open the channel list. Arrows then move around it. Back or Esc returns to the video</dd><dt>?</dt><dd>Show this list</dd></dl><div class="acts"><button class="pri" onclick="this.closest('dialog').close()">Close</button></div></dialog>
 
 <script>
 (function(){
@@ -322,6 +323,29 @@ function renderCW(){const b=$('cw'),l=hlist().slice(0,4);b.hidden=!l.length;if(!
 b.innerHTML='<h3>Continue watching</h3>'+l.map((x,i)=>'<button data-h="'+i+'"><span class="lg" data-ini="'+esc((x.name.match(/[A-Za-z0-9]/)||['•'])[0].toUpperCase())+'"></span><span class="n">'+esc(x.series?x.series+' · '+x.name:x.name)+'<small>'+(x.kind==='live'?'Live channel':x.done?'Watched':x.d&&x.t>=15?'Resume at '+fmtT(x.t):'Movie or episode')+'</small>'+(x.d&&x.t>0&&!x.done?'<i class="pg"><b style="width:'+Math.min(100,Math.round(100*x.t/x.d))+'%"></b></i>':'')+'</span></button>').join('')}
 $('cw').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const x=hlist()[+b.dataset.h];if(!x)return;playUrl(x.url,(x.series?x.series+' · ':'')+x.name,x.kind!=='live',{name:x.name,kind:x.kind,series:x.series,url:x.url,group:x.group,logo:x.logo})};
 $('kb').onclick=()=>$('kdlg').showModal();
+let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('inst').hidden=false});
+$('inst').onclick=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(x){}dip=null;$('inst').hidden=true};
+addEventListener('appinstalled',()=>{$('inst').hidden=true});
+/* remote-friendly navigation: inside the channel panel the arrows move focus; Enter on the video opens the panel; Back or Esc returns to the video */
+function spNext(from,dir){
+ const els=[...document.querySelectorAll('.panel button:not(.fav):not([hidden]),.panel input,.panel select,.panel li[tabindex]')].filter(e=>e!==from&&e.offsetParent);
+ const r=from.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,h=dir==='L'||dir==='R';let best=null,bs=1e9;
+ for(const e of els){const b=e.getBoundingClientRect(),dx=b.left+b.width/2-cx,dy=b.top+b.height/2-cy;
+  if(h){if(Math.abs(dy)>Math.max(r.height,b.height)*.6||(dir==='L'?dx>-4:dx<4))continue}else if(dir==='U'?dy>-4:dy<4)continue;
+  const s=h?Math.abs(dx)+2*Math.abs(dy):Math.abs(dy)+2*Math.abs(dx);if(s<bs){bs=s;best=e}}
+ return best}
+document.addEventListener('keydown',e=>{
+ const a=document.activeElement;if(!a||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return;
+ const k=e.key,dir={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[k];
+ if(a.closest&&a.closest('.panel')){
+  if(k==='Escape'||k==='GoBack'||k==='BrowserBack'||k==='XF86Back'){e.preventDefault();e.stopImmediatePropagation();v.focus();return}
+  if(!dir||(a.tagName==='INPUT'&&(dir==='L'||dir==='R'))||(a.tagName==='SELECT'&&(dir==='U'||dir==='D')))return;
+  const n=spNext(a.closest('li[tabindex]')||a,dir);e.preventDefault();e.stopImmediatePropagation();
+  if(n)n.focus();else if(dir==='L')v.focus();
+  return}
+ if(k==='Enter'&&(a===document.body||a===v||a===$('vwrap'))){e.preventDefault();e.stopImmediatePropagation();(list.querySelector('li.on')||list.querySelector('li[tabindex]')||$('q')).focus()}
+},true);
+
 function skel(){$('empty').style.display='none';list.className='';list.innerHTML=Array(9).fill('<li class="sk" aria-hidden="true"><span class="lg"></span><span class="n"><b></b><small></small></span><span></span></li>').join('')}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function loadText(t){
