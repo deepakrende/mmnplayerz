@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MMN</title>
+<title>MMN</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238b7bff'/%3E%3Cpath d='M12 9v14l11-7z' fill='%23140e40'/%3E%3C/svg%3E"><meta name="theme-color" content="#0b1020">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -129,6 +129,13 @@ dialog textarea{width:100%;height:14rem;font:.85rem ui-monospace,Menlo,monospace
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-controls-time-remaining-display{display:none}
 #dbg{position:absolute;left:8px;bottom:56px;right:8px;margin:0;padding:6px 8px;background:rgba(0,0,0,.72);color:#9ff0c0;font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;border-radius:8px;pointer-events:none;z-index:5}
+:root{color-scheme:dark}
+#status.err{border-color:var(--err);border-radius:1rem;pointer-events:auto;line-height:1.35;text-align:center;max-height:8rem;overflow:auto}
+#status.err.rt{cursor:pointer}#status.err.rt::after{content:"Tap to try again";display:block;margin-top:.35rem;color:var(--acc2);font-weight:600}
+@keyframes sh{to{background-position:-200% 0}}
+.sk{cursor:default!important}.sk .lg,.sk .n b,.sk .n small{background:linear-gradient(90deg,#1d2547 25%,#27305a 50%,#1d2547 75%) 0 0/200% 100%;animation:sh 1.2s linear infinite;border-radius:.6rem}
+.sk .n b{display:block;height:.9rem;width:70%}.sk .n small{height:.6rem;width:40%;margin-top:.4rem}
+#empty .pri{margin-top:.8rem}
 </style>
 </head>
 <body>
@@ -243,7 +250,8 @@ const v=$('v'),st=$('status'),list=$('list');
 let lastErr='',acct=null,m3u=[],stack=[],mode='',curTab='live',gridMode=false,loadId=0,sess=null,channels=[],view=[],cur=-1,hls=null,mp=null,cush=0,TX=new Set(),limit=300,favs=new Set();
 try{favs=new Set(JSON.parse(localStorage.getItem('iptv_favs')||'[]'))}catch(e){}
 
-function status(msg,kind){st.style.display=msg?'block':'none';st.textContent=msg||'';st.className=/…$/.test(msg||'')?'busy':'';st.style.color=kind==='err'?'var(--err)':''}
+function status(msg,kind){st.style.display=msg?'block':'none';st.textContent=msg||'';st.className=(/…$/.test(msg||'')?'busy':'')+(kind==='err'?' err'+(cur>-1?' rt':''):'');st.style.color=kind==='err'?'var(--err)':''}
+st.onclick=()=>{if(st.classList.contains('rt')&&cur>-1)playIndex(cur)};
 function saveFavs(){try{localStorage.setItem('iptv_favs',JSON.stringify([...favs]))}catch(e){}}
 
 /* ---------- Recently watched + resume (kept in this browser, so every device has its own) ---------- */
@@ -298,6 +306,7 @@ function setChannels(arr,tab){
  chips();$('whead').textContent='Pick a channel';$('wtext').textContent=arr.length+' channels ready. Choose one from the list.';$('wb').hidden=true;$('welcome').hidden=!!sess;
  render();status('');warmLibs();setTimeout(()=>{if(!/^Resumed/.test(st.textContent))status('')},2500);
 }
+function skel(){$('empty').style.display='none';list.className='';list.innerHTML=Array(9).fill('<li class="sk" aria-hidden="true"><span class="lg"></span><span class="n"><b></b><small></small></span><span></span></li>').join('')}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function loadText(t){
  const ch=parseM3U(t);
@@ -370,7 +379,7 @@ function render(){
  let html=view.slice(0,limit).map(({c,i})=>{
   const f=favs.has(c.url),ini=esc((c.name.match(/[A-Za-z0-9]/)||['•'])[0].toUpperCase());
   const img=c.logo?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(c.logo)+'" onload="this.classList.add(\'ok\')" onerror="this.remove()">':'';
-  const fav='<button class="fav'+(f?' is':'')+'" data-f="'+i+'" aria-label="Favorite">'+(f?'★':'☆')+'</button>';
+  const fav='<button class="fav'+(f?' is':'')+'" data-f="'+i+'" aria-label="Favorite" aria-pressed="'+f+'">'+(f?'★':'☆')+'</button>';
   if(gridMode)return '<li class="card'+(i===cur?' on':'')+'" tabindex="0" data-i="'+i+'"><span class="poster" data-ini="'+ini+'">'+img+fav+'</span><span class="n">'+esc(c.name)+'</span></li>';
   return '<li tabindex="0" data-i="'+i+'"'+(i===cur?' class="on"':'')+'><span class="lg" data-ini="'+ini+'">'+img+'</span><span class="n">'+esc(c.name)+'<small>'+esc(c.group)+esc(rtxt(c))+'</small></span><span class="act">'+(i===cur?'<i class="eq"><b></b><b></b><b></b></i>':'')+fav+'</span></li>'}).join('');
  list.className=gridMode?'grid':'';
@@ -758,7 +767,7 @@ async function showSection(tab){
  const id=++loadId;
  stack=[];mode='';$('back').hidden=true;$('q').value='';
  const tb=[...$('tabs').children];
- $('tabs').hidden=false;tb.forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+ $('tabs').hidden=false;tb.forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-selected',b.dataset.t===tab)});
  if(!acct){
   const n={live:0,movies:0,series:0,sports:0};
   m3u.forEach(c=>{n[c.sec]++;if(c.sec==='live'&&isSport(c))n.sports++});
@@ -766,12 +775,12 @@ async function showSection(tab){
   setChannels(m3u.filter(c=>tab==='sports'?(c.sec==='live'&&isSport(c)):c.sec===tab),tab);return;
  }
  tb.forEach(b=>b.hidden=false);
- status('Loading '+TN[tab]+'…');
+ status('Loading '+TN[tab]+'…');if(!acct.cache[tab])skel();
  try{
   const out=await fetchSection(tab);
   if(id!==loadId)return;
   status('');setChannels(out,tab);
- }catch(e){if(id===loadId)status('Could not load '+TN[tab]+': '+e.message,'err')}
+ }catch(e){if(id===loadId){status('');list.innerHTML='';const em=$('empty');em.style.display='block';em.innerHTML='<p>Could not load '+TN[tab]+'. '+esc(e.message)+'</p><button class="pri" id="retry">Try again</button>';$('retry').onclick=()=>showSection(tab)}}
 }
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)showSection(b.dataset.t)};
 async function openSeries(c){
