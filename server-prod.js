@@ -347,7 +347,7 @@ const WHY = {
   signedout: 'You were signed out. Enter your code to continue.',
   devices: 'This code is already signed in on the maximum number of devices.'
 };
-const GATE_HTML = String.raw`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MMN · Access</title>
+const GATE_HTML = String.raw`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MMN · Access</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238b7bff'/%3E%3Cpath d='M12 9v14l11-7z' fill='%23140e40'/%3E%3C/svg%3E"><meta name="theme-color" content="#0b1020"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
 <style>:root{--bg:#0d0f1f;--panel:#161938;--line:#2a2e5c;--text:#eef0ff;--mute:#9aa0d0;--accent:#8b7bff;--err:#ff7a8a}*{box-sizing:border-box}html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;place-items:center;padding:24px}
 main{width:100%;max-width:420px}.logo{display:flex;align-items:center;gap:12px;margin-bottom:26px}.logo i{width:40px;height:40px;border-radius:12px;background:var(--accent);display:grid;place-items:center}
@@ -357,7 +357,7 @@ input:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:
 button.alt{background:transparent;border:1px solid var(--line);color:var(--text);padding:12px;font-size:15px}
 #msg{min-height:1.5em;margin-top:14px;color:var(--err);font-size:14px}small{display:block;margin-top:22px;color:var(--mute)}
 #pair{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel);text-align:center}#pair p{margin:0;font-size:14px}
-#pcode{font:700 42px ui-monospace,Consolas,monospace;letter-spacing:6px;margin:8px 0}#pqr{width:190px;max-width:65%;margin:8px auto 4px}#pqr svg{display:block;width:100%;height:auto;border-radius:8px}</style></head><body><main>
+#pcode{font:700 42px ui-monospace,Consolas,monospace;letter-spacing:6px;margin:8px 0}#pqr{width:190px;max-width:65%;margin:8px auto 4px}#pqr svg{display:block;width:100%;height:auto;border-radius:8px}body,button{font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}input#c{font-family:ui-monospace,Consolas,monospace}h1,.logo b{font-family:"Bricolage Grotesque",system-ui,sans-serif}</style></head><body><main>
 <div class="logo"><i></i><b>MMN</b></div><h1>Enter your access code</h1><p>Access is by invitation. Ask the person who invited you for a code.</p>
 <form id="f"><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="XXXX-XXXX-XXXX" aria-label="Access code" autofocus><button id="b" type="submit">Continue</button></form>
 <button id="pbtn" class="alt" type="button">Use my phone to sign in (for TVs)</button>
@@ -365,6 +365,7 @@ button.alt{background:transparent;border:1px solid var(--line);color:var(--text)
 <div id="msg" role="alert">__NOTE__</div><small>Your code is private. Do not share it.</small></main>
 <script>(function(){var NEXT=__NEXT__;
 var f=document.getElementById('f'),c=document.getElementById('c'),b=document.getElementById('b'),m=document.getElementById('msg');
+c.oninput=function(){var s=c.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,32);c.value=s.replace(/(.{4})(?=.)/g,'$1-')};
 f.onsubmit=function(e){e.preventDefault();if(!c.value.trim())return;b.disabled=true;m.textContent='';
 fetch('/gate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c.value,next:NEXT})}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){
 if(r.ok){location.href=j.next||NEXT||'/app';return}m.textContent=j.error||'Could not check the code. Try again.';b.disabled=false})}).catch(function(){m.textContent='Could not reach the server. Try again.';b.disabled=false})};
@@ -383,7 +384,7 @@ pid=o.j.id;$('pcode').textContent=o.j.code.slice(0,3)+'-'+o.j.code.slice(3);$('p
 $('pstate').textContent='Waiting for your phone...';timer=setInterval(poll,2000)}).catch(function(){$('pstate').textContent='Could not reach the server.';$('pagain').hidden=false})}
 $('pbtn').onclick=function(){$('pair').hidden=false;$('pbtn').hidden=true;start()};$('pagain').onclick=start;
 })();</script></body></html>`;
-const ME_HTML = String.raw`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>MMN · My access</title>
+const ME_HTML = String.raw`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>MMN · My access</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238b7bff'/%3E%3Cpath d='M12 9v14l11-7z' fill='%23140e40'/%3E%3C/svg%3E"><meta name="theme-color" content="#0b1020"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
 <style>:root{--bg:#0d0f1f;--panel:#161938;--raise:#1f2450;--line:#2a2e5c;--text:#eef0ff;--mute:#9aa0d0;--accent:#8b7bff;--ok:#5fd6a0;--warn:#ffb86b;--err:#ff7a8a}*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px;padding-top:max(20px,env(safe-area-inset-top))}
 main{max-width:720px;margin:0 auto}.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.logo{display:flex;align-items:center;gap:10px;margin-right:auto}.logo i{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center}
