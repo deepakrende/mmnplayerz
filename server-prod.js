@@ -670,6 +670,32 @@ async function handleAdmin(req, res, u) {
     if (p === '/admin/api/state' && req.method === 'GET') {
       return sendJson(res, 200, { now: Date.now(), storage: { persistent: storeInfo.persistent, mounted: storeInfo.mounted, error: storeInfo.error, dir: storeInfo.dir, wantsDisk: !DATA_DIR }, members: STORE.members.map(memberView) });
     }
+    if (p === '/admin/api/backup' && req.method === 'GET') {
+      const data = { version: 1, exportedAt: new Date().toISOString(), members: STORE.members.map(m => clean(m)), usage: STORE.usage, daily: STORE.daily, hourly: STORE.hourly, titles: STORE.titles, peak: STORE.peak };
+      const body = Buffer.from(JSON.stringify(data, null, 1));
+      res.writeHead(200, { ...SEC, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Content-Disposition': 'attachment; filename="mmn-members-' + istDay() + '.json"', 'Content-Length': body.length });
+      return res.end(body);
+    }
+    if (p === '/admin/api/restore' && req.method === 'POST') {
+      let j; try { j = JSON.parse(await readBody(req, 16 * 1048576)); } catch { throw new Error('That file is too big or is not a valid backup.'); }
+      if (!j || !Array.isArray(j.members)) throw new Error('That file is not an MMN backup.');
+      const seen = new Set(), ids = new Set(), list = [];
+      for (const raw of j.members.slice(0, 500)) {
+        const m = clean(raw), n = normCode(m.code);
+        if (!m.name || n.length < 8 || seen.has(n)) continue;
+        if (!/^[a-f0-9]{8}$/.test(m.id) || ids.has(m.id)) m.id = newId();
+        seen.add(n); ids.add(m.id); list.push(m);
+      }
+      if (!list.length) throw new Error('No usable members found in that file.');
+      const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+      try { if (storeInfo.persistent && fs.existsSync(STORE_FILE)) fs.copyFileSync(STORE_FILE, STORE_FILE + '.bak'); } catch {}
+      const keep = new Set(list.map(m => fpOf(m.code)));
+      for (const old of STORE.members) if (!keep.has(old.fp)) dropSessions(old.fp);
+      STORE = { members: list, usage: obj(j.usage), daily: obj(j.daily), hourly: obj(j.hourly), titles: obj(j.titles), peak: obj(j.peak) };
+      rebuild(); const saved = saveStore();
+      console.log('[admin] restored ' + list.length + ' member(s) from a backup');
+      return sendJson(res, 200, { ok: true, saved, count: list.length, skipped: j.members.length - list.length });
+    }
     if (p === '/admin/api/insights' && req.method === 'GET') return sendJson(res, 200, insights(+u.searchParams.get('days') || 30));
     if (p === '/admin/api/members' && req.method === 'POST') {
       const b = JSON.parse(await readBody(req) || '{}');
