@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>MMN · Admin</title>
+<title>MMN · Admin</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238b7bff'/%3E%3Cpath d='M12 9v14l11-7z' fill='%23140e40'/%3E%3C/svg%3E"><meta name="theme-color" content="#0b1020"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b1020;--panel:#141b33;--raise:#1d2547;--line:#27305a;--text:#edf0ff;--dim:#8f99c4;--acc:#8b7bff;--acc2:#bdb3ff;--ok:#5fd6a0;--warn:#ffb86b;--err:#ff7a8a}
 *{box-sizing:border-box}
@@ -83,6 +83,8 @@ pre.msg{white-space:pre-wrap;background:#0d1328;border:1px solid var(--line);bor
  td[data-l]::before{content:attr(data-l) ": ";color:var(--dim);font-size:12px}
  .menu{right:auto;left:0}
 }
+:root{color-scheme:dark}body{font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}.logo b,h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+button.tile{text-align:left;font:inherit;color:inherit;cursor:pointer}button.tile:hover{border-color:var(--acc)}
 </style>
 </head>
 <body>
@@ -117,14 +119,16 @@ pre.msg{white-space:pre-wrap;background:#0d1328;border:1px solid var(--line);bor
    <div class="tile"><b id="t2">0</b><span>Watching now</span></div>
    <div class="tile"><b id="t3">0</b><span>Data used today</span></div>
    <div class="tile"><b id="t4">0</b><span>Data used this month</span></div>
+   <button class="tile" id="tsoon" title="Show members whose access ends within 7 days"><b id="t5">0</b><span>Expiring in 7 days</span></button>
   </div>
 
   <div class="card">
    <div class="tools">
-    <input id="q" type="search" placeholder="Search by name, note or code" aria-label="Search members">
+    <input id="q" type="search" placeholder="Search by name, note or code (press /)" aria-label="Search members">
     <select id="flt" aria-label="Filter members">
      <option value="all">All members</option><option value="active">Active</option><option value="soon">Expiring in 7 days</option><option value="expired">Expired</option><option value="paused">Paused</option>
     </select>
+    <select id="srt" aria-label="Sort members"><option value="exp">Sort: ending soonest</option><option value="name">Sort: name</option><option value="seen">Sort: last seen</option><option value="data">Sort: most data this month</option></select>
    </div>
    <table>
     <thead><tr><th>Member</th><th>Code</th><th>Valid until</th><th>Devices</th><th>Watching</th><th>Data today / month</th><th>Last seen</th><th></th></tr></thead>
@@ -238,17 +242,18 @@ function renderStore(s){
  else if(!s.mounted)box('warn','<b>Heads up:</b> the save folder does not look like a separate Render Disk, so it may be wiped when you deploy. Check that your disk is mounted at the same path as DATA_DIR.');
  else ok.hidden=false;
 }
+const SORT={exp:(a,b)=>(a.expires??Infinity)-(b.expires??Infinity)||a.name.localeCompare(b.name),name:(a,b)=>a.name.localeCompare(b.name),seen:(a,b)=>(b.lastSeen||0)-(a.lastSeen||0),data:(a,b)=>b.usage.month-a.usage.month};
 function render(now){
  const q=$('q').value.trim().toLowerCase(),f=$('flt').value;
- let act=0,watch=0,td=0,mo=0;
- members.forEach(m=>{const s=status(m,now);if(s.k==='active'||s.k==='soon')act++;watch+=m.watching?1:0;td+=m.usage.today;mo+=m.usage.month});
- $('t1').textContent=act+' / '+members.length;$('t2').textContent=watch;$('t3').textContent=mb(td);$('t4').textContent=mb(mo);
+ let act=0,watch=0,td=0,mo=0,soon=0;
+ members.forEach(m=>{const s=status(m,now);if(s.k==='active'||s.k==='soon')act++;if(s.k==='soon')soon++;watch+=m.watching?1:0;td+=m.usage.today;mo+=m.usage.month});
+ $('t1').textContent=act+' / '+members.length;$('t2').textContent=watch;$('t3').textContent=mb(td);$('t4').textContent=mb(mo);$('t5').textContent=soon;
  const list=members.filter(m=>{
   const s=status(m,now);
   if(f!=='all'&&s.k!==f&&!(f==='active'&&s.k==='soon'))return false;
   if(!q)return true;
   return (m.name+' '+m.note+' '+m.code).toLowerCase().includes(q);
- }).sort((a,b)=>(a.expires??Infinity)-(b.expires??Infinity)||a.name.localeCompare(b.name));
+ }).sort(SORT[$('srt').value]||SORT.exp);
  const rows=$('rows');rows.textContent='';
  $('empty').hidden=list.length>0;
  if(!list.length)$('empty').textContent=members.length?'No members match.':'No members yet. Press “+ Add member” to create the first access code.';
@@ -410,6 +415,11 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(tab
 $('bMb').onclick=()=>{tmode='mb';$('bMb').classList.add('on');$('bViews').classList.remove('on');if(INS)renderIns()};
 $('bViews').onclick=()=>{tmode='views';$('bViews').classList.add('on');$('bMb').classList.remove('on');if(INS)renderIns()};
 
+$('srt').value=lsGet('mmn_sort','exp');$('srt').onchange=()=>{lsSet('mmn_sort',$('srt').value);render(Date.now())};
+$('tsoon').onclick=()=>{$('flt').value='soon';render(Date.now())};
+document.addEventListener('click',e=>document.querySelectorAll('details[open]').forEach(d=>{if(!d.contains(e.target))d.open=false}));
+addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details[open]').forEach(d=>d.open=false);
+ if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!$('app').hidden&&!document.querySelector('dialog[open]')){e.preventDefault();setTab('m');$('q').focus()}});
 $('q').oninput=()=>render(Date.now());$('flt').onchange=()=>render(Date.now());
 load();
 </script>
