@@ -160,9 +160,26 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
 @media(min-width:901px){body.theatre main{grid-template-columns:minmax(0,1fr)}body.theatre .panel{display:none}body.theatre #vwrap,body.theatre .now{width:min(100%,calc((100dvh - 9rem)*16/9))}body.theatre.hasb #vwrap,body.theatre.hasb .now{width:min(100%,calc((100dvh - 12rem)*16/9))}}
 @media(max-width:900px){#thr{display:none}.mm .menu #pip{display:none}.ctl{overflow:visible;flex-wrap:wrap;justify-content:flex-end;gap:.3rem}.ctl .ib{width:2.3rem;height:2.3rem}.ctl .mm .menu{right:0}}
 @media(max-width:900px){#welcome{overflow:auto;padding:.8rem}.wc h2{margin-bottom:.6rem}.wc>p,.wc small{display:none}.wb{margin-bottom:0}.wb .big{padding:.55rem .9rem;font-size:.9rem}#cw{margin-bottom:0}}
+#welcome{position:static;grid-column:1/-1;min-height:0;border:1px solid var(--line);border-radius:1.25rem}
+#welcome:not([hidden])~.panel{display:none}
+body.browse .stage{display:none}
+body.browse main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+body.browse .panel{width:100%;max-width:92rem;margin:0 auto}
+body.browse #list:not(.grid){display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:.1rem .5rem;align-content:start;padding:.4rem .5rem 1rem}
+body.browse #list.grid{grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:1.1rem .9rem}
+#list li#more{grid-column:1/-1}
+body.browse .tabs{padding:.9rem 1.2rem 0}body.browse .find{margin:.9rem 1.2rem .5rem}body.browse .chips,body.browse .bar{padding-inline:1.2rem}
+.panel #cw{margin:0;padding:.7rem 1.2rem 0;text-align:left}.panel #cw h3{margin:0 0 .5rem;font:700 .95rem var(--fd);color:var(--dim)}
+.cwr{display:flex;gap:.6rem;overflow-x:auto;padding-bottom:.5rem;scrollbar-width:thin}
+#cw .cwr button{flex:0 0 17rem;width:17rem;margin:0}
+body.watch .panel #cw,body.browse #vback{display:none}
+body.watch #vback{display:grid}
+@media(max-width:900px){#cw .cwr button:nth-of-type(n+3){display:flex}#cw .cwr button{flex-basis:14rem;width:14rem}body.browse #list:not(.grid){grid-template-columns:1fr}body.browse #list.grid{grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr))}body.browse .tabs{padding:.7rem .9rem 0}body.browse .find{margin:.7rem .9rem .4rem}body.browse .chips,body.browse .bar{padding-inline:.9rem}}
+@media(min-width:1700px){body.browse #list:not(.grid){grid-template-columns:repeat(auto-fill,minmax(24rem,1fr))}body.browse .panel{max-width:120rem}}
+body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-index:30;max-width:min(36rem,92vw)}
 </style>
 </head>
-<body>
+<body class="browse">
 <header class="top">
  <a class="brand" href="/" aria-label="MMN home"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>MMN</a>
  <div class="src">
@@ -179,14 +196,7 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
 </header>
 <div id="exb" role="status" hidden><span id="exbt"></span><button id="excopy">Copy renewal message</button><button id="exx" aria-label="Dismiss">×</button></div>
 <main>
- <section class="stage">
-  <div id="vwrap">
-   <video id="v" controls autoplay playsinline webkit-playsinline x-webkit-airplay="allow"></video>
-   <span id="live" hidden>● Live</span>
-   <div id="tsbar" hidden><input id="tsr" type="range" min="0" max="1000" step="1" value="1000" aria-label="Replay position"><span id="tsl"></span></div>
-   <div id="gtoast" role="status" aria-live="polite" hidden></div>
-   <pre id="dbg" hidden></pre>
-   <div id="welcome">
+<div id="welcome">
     <div class="wc">
      <h2 id="whead">Your TV, in any browser</h2>
      <p id="wtext">Connect an Xtream account or load an M3U playlist. Live HLS and MPEG-TS streams play on phone, tablet, laptop and TV.</p>
@@ -195,13 +205,20 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
       <button class="big" data-do="paste">Paste an M3U playlist</button>
       <button class="big" data-do="file">Open a playlist file</button>
      </div>
-     <div id="cw" hidden></div>
      <small>MMN plays only what you load. Use playlists you are licensed to watch.</small>
     </div>
    </div>
+ <section class="stage">
+  <div id="vwrap">
+   <video id="v" controls autoplay playsinline webkit-playsinline x-webkit-airplay="allow"></video>
+   <span id="live" hidden>● Live</span>
+   <div id="tsbar" hidden><input id="tsr" type="range" min="0" max="1000" step="1" value="1000" aria-label="Replay position"><span id="tsl"></span></div>
+   <div id="gtoast" role="status" aria-live="polite" hidden></div>
+   <pre id="dbg" hidden></pre>
    <div id="status" role="status"></div>
   </div>
   <div class="now">
+   <button class="ib" id="vback" aria-label="Back to content" title="Back to content (Esc)"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
    <span class="lg" id="nlogo" data-ini="▶"></span>
    <div class="meta"><h2 id="title">Nothing playing</h2><p id="sub">Choose a channel to start</p></div>
    <div class="ctl">
@@ -219,6 +236,7 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
  </section>
  <aside class="panel">
   <div class="tabs" id="tabs" role="tablist" hidden><button role="tab" data-t="live">Live TV</button><button role="tab" data-t="movies">Movies</button><button role="tab" data-t="series">Series</button><button role="tab" data-t="sports">Sports</button></div>
+  <div id="cw" hidden></div>
   <div class="find"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search channels" aria-label="Search channels"></div>
   <div class="chips" id="chips"></div>
   <div class="bar"><button id="back" hidden>← Back</button><select id="grp" aria-label="Group"><option value="">All groups</option></select><span id="count"></span></div>
@@ -259,7 +277,7 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
  <div id="hmsg" role="status" style="min-height:1.2rem;font-size:.85rem;color:var(--err)"></div>
  <div class="acts"><button type="button" class="pri" id="hcopy">Copy link</button><button type="button" id="hclose">Close</button></div>
 </dialog>
-<dialog id="kdlg"><h3>Keyboard shortcuts</h3><dl class="keys"><dt>↑ ↓</dt><dd>Previous or next channel</dd><dt>← → or J L</dt><dd>Back or forward 10 seconds</dd><dt>Space</dt><dd>Play or pause</dd><dt>End</dt><dd>Jump back to live</dd><dt>F</dt><dd>Fullscreen</dd><dt>P</dt><dd>Picture-in-picture</dd><dt>M</dt><dd>Mute</dd><dt>T</dt><dd>Hide or show the channel list</dd><dt>0</dt><dd>Start a movie or episode over</dd><dt>Enter / OK</dt><dd>Open the channel list. Arrows then move around it. Back or Esc returns to the video</dd><dt>?</dt><dd>Show this list</dd></dl><div class="acts"><button class="pri" onclick="this.closest('dialog').close()">Close</button></div></dialog>
+<dialog id="kdlg"><h3>Keyboard shortcuts</h3><dl class="keys"><dt>↑ ↓</dt><dd>Previous or next channel</dd><dt>← → or J L</dt><dd>Back or forward 10 seconds</dd><dt>Space</dt><dd>Play or pause</dd><dt>End</dt><dd>Jump back to live</dd><dt>F</dt><dd>Fullscreen</dd><dt>P</dt><dd>Picture-in-picture</dd><dt>M</dt><dd>Mute</dd><dt>Esc</dt><dd>Back to the content list</dd><dt>T</dt><dd>Hide or show the channel list</dd><dt>0</dt><dd>Start a movie or episode over</dd><dt>Enter / OK</dt><dd>Open the channel list. Arrows then move around it. Back or Esc returns to the video</dd><dt>?</dt><dd>Show this list</dd></dl><div class="acts"><button class="pri" onclick="this.closest('dialog').close()">Close</button></div></dialog>
 
 <script>
 (function(){
@@ -330,13 +348,29 @@ function setChannels(arr,tab){
  if(!arr.length)$('empty').textContent='Nothing here yet in this section.';
  const gs=[...new Set(arr.map(c=>c.group))].sort();
  $('grp').innerHTML='<option value="">All groups</option><option value="__fav">★ Favorites</option>'+gs.map(g=>'<option>'+esc(g)+'</option>').join('');
- chips();$('whead').textContent='Pick a channel';$('wtext').textContent=arr.length+' channels ready. Choose one from the list.';$('wb').hidden=true;$('welcome').hidden=!!sess;
+ chips();$('whead').textContent='Pick a channel';$('wtext').textContent=arr.length+' channels ready. Choose one from the list.';$('wb').hidden=true;setView(document.body.classList.contains('watch'));
  render();renderCW();status('');warmLibs();setTimeout(()=>{if(!/^Resumed/.test(st.textContent))status('')},2500);
 }
-function renderCW(){const b=$('cw'),l=hlist().slice(0,4);b.hidden=!l.length;if(!l.length)return;
-b.innerHTML='<h3>Continue watching</h3>'+l.map((x,i)=>'<button data-h="'+i+'"><span class="lg" data-ini="'+esc((x.name.match(/[A-Za-z0-9]/)||['•'])[0].toUpperCase())+'"></span><span class="n">'+esc(x.series?x.series+' · '+x.name:x.name)+'<small>'+(x.kind==='live'?'Live channel':x.done?'Watched':x.d&&x.t>=15?'Resume at '+fmtT(x.t):'Movie or episode')+'</small>'+(x.d&&x.t>0&&!x.done?'<i class="pg"><b style="width:'+Math.min(100,Math.round(100*x.t/x.d))+'%"></b></i>':'')+'</span></button>').join('')}
+function renderCW(){const b=$('cw'),l=hlist().slice(0,8);b.hidden=!l.length||mode!=='';if(b.hidden)return;
+b.innerHTML='<h3>Continue watching</h3><div class="cwr">'+l.map((x,i)=>'<button data-h="'+i+'"><span class="lg" data-ini="'+esc((x.name.match(/[A-Za-z0-9]/)||['•'])[0].toUpperCase())+'"></span><span class="n">'+esc(x.series?x.series+' · '+x.name:x.name)+'<small>'+(x.kind==='live'?'Live channel':x.done?'Watched':x.d&&x.t>=15?'Resume at '+fmtT(x.t):'Movie or episode')+'</small>'+(x.d&&x.t>0&&!x.done?'<i class="pg"><b style="width:'+Math.min(100,Math.round(100*x.t/x.d))+'%"></b></i>':'')+'</span></button>').join('')+'</div>'}
 $('cw').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const x=hlist()[+b.dataset.h];if(!x)return;playUrl(x.url,(x.series?x.series+' · ':'')+x.name,x.kind!=='live',{name:x.name,kind:x.kind,series:x.series,url:x.url,group:x.group,logo:x.logo})};
 $('kb').onclick=()=>$('kdlg').showModal();
+function setView(w){
+ const b=document.body,was=b.classList.contains('watch');
+ b.classList.toggle('watch',w);b.classList.toggle('browse',!w);
+ $('welcome').hidden=w||!!(acct||m3u.length);
+ (w?$('vwrap'):document.body).appendChild($('status'));
+ if(w&&!was)history.pushState({w:1},'');
+}
+function stopWatch(){
+ savePos(true);modeTok++;clearInterval(cush);cush=0;teardown();sess=null;cur=-1;userPaused=false;
+ list.querySelectorAll('li.on').forEach(l=>l.classList.remove('on'));list.querySelectorAll('.eq').forEach(e=>e.remove());
+ $('title').textContent='Nothing playing';$('sub').textContent='Choose a channel to start';$('nlogo').innerHTML='';$('nlogo').dataset.ini='▶';$('live').hidden=true;
+ document.title='MMN';status('');setView(false);renderCW();
+}
+addEventListener('popstate',()=>{if(document.body.classList.contains('watch'))stopWatch()});
+$('vback').onclick=()=>{history.state&&history.state.w?history.back():stopWatch()};
+
 try{if(localStorage.getItem('mmn_thr')==='1')document.body.classList.add('theatre')}catch(e){}
 const setThr=on=>{document.body.classList.toggle('theatre',on);try{localStorage.setItem('mmn_thr',on?'1':'0')}catch(e){}};
 $('thr').onclick=()=>setThr(!document.body.classList.contains('theatre'));
@@ -374,6 +408,7 @@ function spNext(from,dir){
 document.addEventListener('keydown',e=>{
  const a=document.activeElement;if(!a||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return;
  const k=e.key,dir={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[k];
+ if((k==='Escape'||k==='GoBack'||k==='BrowserBack'||k==='XF86Back')&&document.body.classList.contains('watch')&&!document.fullscreenElement&&!document.querySelector('details.mm[open]')){e.preventDefault();$('vback').click();return}
  if(a.closest&&a.closest('.panel')){
   if(k==='Escape'||k==='GoBack'||k==='BrowserBack'||k==='XF86Back'){e.preventDefault();e.stopImmediatePropagation();v.focus();return}
   if(!dir||(a.tagName==='INPUT'&&(dir==='L'||dir==='R'))||(a.tagName==='SELECT'&&(dir==='U'||dir==='D')))return;
@@ -517,7 +552,7 @@ function playIndex(i){
 }
 function playUrl(url,name,vod,meta){
  savePos(true);
- $('title').textContent=name;$('sub').textContent='Direct stream';$('nlogo').innerHTML='';$('nlogo').dataset.ini='▶';$('live').hidden=true;$('welcome').hidden=true;document.title=name+' · MMN';
+ $('title').textContent=name;$('sub').textContent='Direct stream';$('nlogo').innerHTML='';$('nlogo').dataset.ini='▶';$('live').hidden=true;setView(true);document.title=name+' · MMN';
  const modes=guess(url);if(TX.has(url)&&!modes.includes('tstx'))modes.unshift('tstx');
  lastErr='';clearInterval(cush);cush=0;v.classList.remove('islive');sess={orig:url,modes,k:0,started:false,fails:0,lastTs:Date.now(),lastT:-1,vod:!!vod,meta:meta||null,resumeAt:0,resumed:false,logged:false,guard:0};
  if(meta&&vod){const h=histGet(url);if(h&&!h.done&&h.t>=15&&h.d-h.t>=30)sess.resumeAt=h.t;if(meta.pos>=5)sess.resumeAt=meta.pos}
@@ -798,7 +833,7 @@ $('pip').onclick=()=>{
 };
 document.addEventListener('keydown',e=>{
  if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
- const k=e.key;
+ const k=e.key;if(!document.body.classList.contains('watch')&&k!=='?')return;
  if(k==='ArrowUp'||k==='ChannelUp'||k==='PageUp'){e.preventDefault();step(-1)}
  else if(k==='ArrowDown'||k==='ChannelDown'||k==='PageDown'){e.preventDefault();step(1)}
  else if(k==='f'||k==='F')$('fs').click();
@@ -958,7 +993,7 @@ $('xout').onclick=()=>{try{localStorage.removeItem('iptv_xt')}catch(e){}acct=nul
   if(!acct){status('Could not sign in automatically: '+($('xmsg').textContent||'unknown error')+' Open Xtream login to check your details.','err');setTimeout(()=>{if(!acct)status('')},9000)}
  });
 })();
-render();renderCW();
+setView(false);render();renderCW();
 })();
 </script>
 </body>
