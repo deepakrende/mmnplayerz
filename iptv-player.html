@@ -211,6 +211,10 @@ body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-ind
  body.browse .panel :focus-visible{outline-width:2px;outline-offset:-2px}
 }
 @media(min-width:1700px){body.browse .panel{grid-template-columns:clamp(18rem,16vw,24rem) minmax(0,1fr)}body.browse #list.grid{grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr))}body.browse .side .chip{font-size:1.02rem}body.browse .panel :focus-visible{outline-width:3px}}
+.scope{order:3;display:flex;gap:.2rem;padding:.15rem;margin:0 .9rem .4rem;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
+.scope button{flex:1;border:0;background:none;border-radius:999px;padding:.3rem .5rem;font-size:.78rem;font-weight:600;color:var(--dim)}
+.scope button.on{background:var(--raise);color:var(--text)}
+@media(min-width:901px){body.browse .side .scope{order:0;margin:0 .8rem .5rem}body.browse .side .chips[data-gs]::before{content:"Results in"}}
 </style>
 </head>
 <body class="browse">
@@ -271,6 +275,7 @@ body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-ind
  <aside class="panel">
  <div class="side">
   <div class="find"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search channels" aria-label="Search channels"></div>
+  <div class="scope" id="scope" role="group" aria-label="Search scope" hidden><button data-s="all">Everywhere</button><button data-s="here">This section</button></div>
   <div class="tabs" id="tabs" role="tablist" hidden><button role="tab" data-t="live">Live TV</button><button role="tab" data-t="movies">Movies</button><button role="tab" data-t="series">Series</button><button role="tab" data-t="sports">Sports</button></div>
   <div class="chips" id="chips"></div>
  </div>
@@ -520,19 +525,19 @@ function fzScore(c,q){
 }
 function render(){
  const qraw=$('q').value.trim(),g=$('grp').value;let fzNote='';
- const inG=c=>!g||(g==='__fav'?favs.has(c.url):c.group===g);
+ const gs=mode==='gsearch',inG=c=>gs||!g||(g==='__fav'?favs.has(c.url):c.group===g);
  if(qraw){const qi=fzQuery(qraw),sc=[];for(let i=0;i<channels.length;i++){const c=channels[i];if(!inG(c))continue;const s=fzScore(c,qi);if(s>0)sc.push({c,i,s})}
-  sc.sort((a,b)=>b.s-a.s||a.i-b.i);view=sc;if(sc.length&&sc[0].s<80)fzNote=' (closest matches)'}
- else view=channels.map((c,i)=>({c,i})).filter(x=>inG(x.c));
+  sc.sort((a,b)=>b.s-a.s||a.i-b.i);view=sc;if(gs){const cn={live:0,movies:0,series:0};sc.forEach(x=>cn[secOf(x.c)]++);chipsG(cn,sc.length);if(gsec)view=sc.filter(x=>secOf(x.c)===gsec)}if(sc.length&&sc[0].s<80)fzNote=' (closest matches)'}
+ else view=gs?[]:channels.map((c,i)=>({c,i})).filter(x=>inG(x.c));
  $('empty').style.display=channels.length?'none':'block';
  {const u=gridMode||curTab==='movies'||curTab==='series'?' titles':' channels',N=n=>n.toLocaleString();$('count').textContent=channels.length?(view.length===channels.length&&!fzNote?N(channels.length)+u:N(view.length)+' of '+N(channels.length)+fzNote):'';
- $('ctitle').textContent=mode==='recent'?'Recently watched':mode==='episodes'?'Episodes':(typeof TN!=='undefined'&&TN[curTab]||'Channels')+(g==='__fav'?' · Favorites':g?' · '+g:'')}
+ $('ctitle').textContent=mode==='recent'?'Recently watched':mode==='episodes'?'Episodes':(typeof TN!=='undefined'&&TN[curTab]||'Channels')+(g==='__fav'?' · Favorites':g?' · '+g:'');if(gs){$('count').textContent=N(view.length)+' results';$('ctitle').textContent='Results for “'+qraw+'”';$('empty').style.display=view.length?'none':'block';$('empty').textContent='No matches in any section.'}}
  let html=view.slice(0,limit).map(({c,i})=>{
   const f=favs.has(c.url),ini=esc((c.name.match(/[A-Za-z0-9]/)||['•'])[0].toUpperCase());
   const img=c.logo?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(c.logo)+'" onload="this.classList.add(\'ok\')" onerror="this.remove()">':'';
   const fav='<button class="fav'+(f?' is':'')+'" data-f="'+i+'" aria-label="Favorite" aria-pressed="'+f+'">'+(f?'★':'☆')+'</button>';
   if(gridMode)return '<li class="card'+(i===cur?' on':'')+'" tabindex="0" data-i="'+i+'"><span class="poster" data-ini="'+ini+'">'+img+fav+'</span><span class="n">'+esc(c.name)+'</span></li>';
-  return '<li tabindex="0" data-i="'+i+'"'+(i===cur?' class="on"':'')+'><span class="lg" data-ini="'+ini+'">'+img+'</span><span class="n">'+esc(c.name)+'<small>'+esc(c.group)+esc(rtxt(c))+'</small></span><span class="act">'+(i===cur?'<i class="eq"><b></b><b></b><b></b></i>':'')+fav+'</span></li>'}).join('');
+  return '<li tabindex="0" data-i="'+i+'"'+(i===cur?' class="on"':'')+'><span class="lg" data-ini="'+ini+'">'+img+'</span><span class="n">'+esc(c.name)+'<small>'+(gs?SL[secOf(c)]+' · ':'')+esc(c.group)+esc(rtxt(c))+'</small></span><span class="act">'+(i===cur?'<i class="eq"><b></b><b></b><b></b></i>':'')+fav+'</span></li>'}).join('');
  list.className=gridMode?'grid':'';
  if(view.length>limit)html+='<li id="more" tabindex="0">Show more ('+(view.length-limit)+' left)</li>';
  list.innerHTML=html;
@@ -544,9 +549,43 @@ list.addEventListener('click',e=>{
  const li=e.target.closest('li[data-i]');if(li)playIndex(+li.dataset.i);
 });
 list.addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('li[data-i]');if(li)playIndex(+li.dataset.i)}});
-let t;$('q').oninput=()=>{clearTimeout(t);t=setTimeout(()=>{limit=300;render()},200)};
+let gsaved=null,gsec='',gbusy=0,scope='all';try{scope=localStorage.getItem('mmn_scope')==='here'?'here':'all'}catch(e){}
+const SL={live:'Live TV',movies:'Movies',series:'Series'};
+const secOf=c=>c.sec||(c.kind==='live'?'live':c.kind==='series'?'series':'movies');
+function scopeUI(){[...$('scope').children].forEach(b=>b.classList.toggle('on',b.dataset.s===scope));$('q').placeholder=scope==='all'&&!$('scope').hidden?'Search everything':'Search this section'}
+function chipsG(cn,total){const mk=(k,l,n)=>'<button class="chip'+(gsec===k?' on':'')+'" data-s="'+k+'"><span>'+l+'</span><em>'+n.toLocaleString()+'</em></button>';
+ $('chips').dataset.gs='1';$('chips').innerHTML=mk('','All results',total)+mk('live','Live TV',cn.live)+mk('movies','Movies',cn.movies)+mk('series','Series',cn.series)}
+function leaveGlobal(){const s=gsaved;gsaved=null;gsec='';if(mode!=='gsearch')return;mode='';
+ if(s){setChannels(s.list,s.tab);[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t===s.tab))}}
+async function globalSearch(my){
+ if(mode!=='gsearch'){
+  let all;
+  if(acct){
+   const need=['live','movies','series'].filter(k=>!acct.cache[k]);
+   if(need.length)status('Searching all sections…');
+   const r=await Promise.allSettled(need.map(fetchSection)),bad=r.some(x=>x.status==='rejected');
+   if(my!==gbusy)return;
+   if(need.length)status(bad?'Some sections could not be loaded, so results may be incomplete.':'',bad?'err':'');
+   all=['live','movies','series'].flatMap(k=>acct.cache[k]||[]);
+  }else all=m3u;
+  if(my!==gbusy||$('q').value.trim().length<2)return;
+  gsaved={list:channels,tab:curTab};
+  [...$('tabs').children].forEach(b=>b.classList.remove('on'));
+  channels=all;cur=-1;gridMode=false;curTab='all';mode='gsearch';gsec='';
+ }
+ limit=300;render();
+}
+async function onSearch(){
+ const my=++gbusy,q=$('q').value.trim();
+ if(scope==='all'&&!$('scope').hidden&&q.length>=2&&(mode===''||mode==='gsearch')){await globalSearch(my);return}
+ if(mode==='gsearch'){leaveGlobal();return}
+ limit=300;render();
+}
+$('scope').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;scope=b.dataset.s;try{localStorage.setItem('mmn_scope',scope)}catch(x){}scopeUI();onSearch()};
+let t;$('q').oninput=()=>{clearTimeout(t);t=setTimeout(onSearch,220)};
+scopeUI();
 $('grp').onchange=()=>{limit=300;render();syncChips()};
-function chips(){
+function chips(){$('chips').removeAttribute('data-gs');
  if(mode==='recent'){$('chips').innerHTML='<button class="chip" data-g="__clear">🗑 Clear history</button>';return}
  const ct={};channels.forEach(c=>ct[c.group]=(ct[c.group]||0)+1);
  const top=mode==='episodes'?Object.keys(ct).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})):Object.keys(ct).sort((a,b)=>ct[b]-ct[a]).slice(0,400);
@@ -556,6 +595,7 @@ function chips(){
 }
 function syncChips(){[...$('chips').children].forEach(b=>b.classList.toggle('on',b.dataset.g===$('grp').value))}
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;
+ if(mode==='gsearch'){gsec=b.dataset.s||'';limit=300;render();return}
  if(b.dataset.g==='__recent'){showRecent();return}
  if(b.dataset.g==='__clear'){if(confirm('Clear recently watched on this device?')){hclear();$('back').click()}return}
 $('grp').value=b.dataset.g;limit=300;render();syncChips()};
@@ -918,16 +958,16 @@ async function fetchSection(tab){
 }
 async function showSection(tab){
  const id=++loadId;
- stack=[];mode='';$('back').hidden=true;$('q').value='';
+ stack=[];mode='';gsaved=null;gsec='';gbusy++;$('back').hidden=true;$('q').value='';
  const tb=[...$('tabs').children];
  $('tabs').hidden=false;tb.forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-selected',b.dataset.t===tab)});
  if(!acct){
   const n={live:0,movies:0,series:0,sports:0};
   m3u.forEach(c=>{n[c.sec]++;if(c.sec==='live'&&isSport(c))n.sports++});
-  tb.forEach(b=>b.hidden=!n[b.dataset.t]);
+  tb.forEach(b=>b.hidden=!n[b.dataset.t]);$('scope').hidden=tb.filter(b=>!b.hidden).length<2;scopeUI();
   setChannels(m3u.filter(c=>tab==='sports'?(c.sec==='live'&&isSport(c)):c.sec===tab),tab);return;
  }
- tb.forEach(b=>b.hidden=false);
+ tb.forEach(b=>b.hidden=false);$('scope').hidden=false;scopeUI();
  status('Loading '+TN[tab]+'…');if(!acct.cache[tab])skel();
  try{
   const out=await fetchSection(tab);
@@ -947,7 +987,7 @@ async function openSeries(c){
    url:acct.base+'/series/'+acct.eu+'/'+acct.ep+'/'+e.id+'.'+(e.container_extension||'mp4')})));
   if(!eps.length)throw new Error('No episodes found for this series.');
   eps.sort((a,b)=>a.s-b.s||a.e-b.e);
-  stack.push({list:channels,tab:curTab});mode='episodes';
+  stack.push({list:channels,tab:curTab,g:mode==='gsearch',q:$('q').value});mode='episodes';
   $('back').hidden=false;$('q').value='';status('');
   setChannels(eps,curTab);$('sub').textContent=c.name;
  }catch(e){status(e.message,'err')}
@@ -961,6 +1001,7 @@ function showRecent(){
 }
 $('back').onclick=()=>{
  const p=stack.pop();if(!p)return;
+ if(p.g&&!stack.length){mode='gsearch';$('back').hidden=true;$('q').value=p.q;channels=p.list;cur=-1;limit=300;gridMode=false;curTab='all';render();return}
  mode=stack.length?'episodes':'';$('back').hidden=!stack.length;$('q').value='';
  setChannels(p.list,p.tab);
 };
