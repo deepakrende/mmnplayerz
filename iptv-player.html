@@ -177,6 +177,40 @@ body.watch #vback{display:grid}
 @media(max-width:900px){#cw .cwr button:nth-of-type(n+3){display:flex}#cw .cwr button{flex-basis:14rem;width:14rem}body.browse #list:not(.grid){grid-template-columns:1fr}body.browse #list.grid{grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr))}body.browse .tabs{padding:.7rem .9rem 0}body.browse .find{margin:.7rem .9rem .4rem}body.browse .chips,body.browse .bar{padding-inline:.9rem}}
 @media(min-width:1700px){body.browse #list:not(.grid){grid-template-columns:repeat(auto-fill,minmax(24rem,1fr))}body.browse .panel{max-width:120rem}}
 body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-index:30;max-width:min(36rem,92vw)}
+/* wrappers are transparent unless the sidebar layout is active */
+.side,.cont{display:contents}
+.tabs{order:1}#cw{order:2}.find{order:3}.chips{order:4}.bar{order:5}#list{order:6}#empty{order:7}
+.chip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip em{display:none;font-style:normal;opacity:.7;font-size:.8rem}
+.chip:nth-child(n+15){display:none}
+#ctitle{display:none;margin:0;font:700 1.35rem var(--fd);letter-spacing:-.02em;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#acc{display:flex;align-items:center;gap:.5rem}#acc a{margin:0}
+#accT{padding:.35rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text)!important;text-decoration:none;font-size:.82rem}
+#acc.soon #accT{border-color:var(--err);color:var(--err)!important}
+#acc a[href="/logout"],#meM{color:var(--dim);text-decoration:none;font-size:.82rem}#acc a[href="/logout"]:hover{color:var(--text)}
+.card:focus-visible{outline:0}
+@media(min-width:901px){
+ body.browse .panel{display:grid;grid-template-columns:clamp(14.5rem,17vw,20rem) minmax(0,1fr);max-width:none;margin:0}
+ body.browse .side{display:flex;flex-direction:column;min-height:0;background:var(--bg2);border-right:1px solid var(--line)}
+ body.browse .cont{display:flex;flex-direction:column;min-height:0;min-width:0}
+ body.browse .side .find{order:0;margin:.9rem .8rem .4rem}
+ body.browse .side .tabs{flex-direction:column;gap:.15rem;padding:.3rem .6rem;border-bottom:1px solid var(--line);flex:none}
+ body.browse .side .tabs button{flex:none;text-align:left;border:0;border-radius:10px;padding:.62rem .8rem;font-size:.98rem}
+ body.browse .side .tabs button.on{background:var(--raise);color:var(--text);box-shadow:inset 3px 0 0 var(--acc)}
+ body.browse .side .chips{flex:1;min-height:0;flex-direction:column;flex-wrap:nowrap;gap:.1rem;overflow-x:hidden;overflow-y:auto;padding:.5rem .6rem 1rem;scrollbar-width:thin}
+ body.browse .side .chips::before{content:"Categories";padding:.2rem .8rem .35rem;font:700 .72rem var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+ body.browse .side .chip,body.browse .side .chip:nth-child(n+15){display:flex;justify-content:space-between;align-items:center;gap:.6rem;width:100%;border:0;background:none;border-radius:10px;padding:.5rem .8rem;font-size:.92rem;text-align:left}
+ body.browse .side .chip:hover{background:var(--raise)}
+ body.browse .side .chip.on{background:var(--raise);color:var(--text);box-shadow:inset 3px 0 0 var(--acc)}
+ body.browse .side .chip em{display:inline}
+ body.browse .cont .bar{order:0;padding:1rem 1.4rem .3rem;gap:1rem;font-size:.9rem}
+ body.browse .cont .bar #grp{display:none}body.browse #ctitle{display:block}body.browse #count{margin-left:auto;white-space:nowrap}
+ body.browse .panel #cw{padding:.5rem 1.4rem 0}
+ body.browse #cw .cwr button{flex-basis:15rem;width:15rem}
+ body.browse #list:not(.grid){grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));padding:.4rem 1rem 1rem}
+ body.browse #list.grid{grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:1.2rem 1rem;padding:.7rem 1.4rem 1.4rem}
+ body.browse .panel :focus-visible{outline-width:2px;outline-offset:-2px}
+}
+@media(min-width:1700px){body.browse .panel{grid-template-columns:clamp(18rem,16vw,24rem) minmax(0,1fr)}body.browse #list.grid{grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr))}body.browse .side .chip{font-size:1.02rem}body.browse .panel :focus-visible{outline-width:3px}}
 </style>
 </head>
 <body class="browse">
@@ -235,13 +269,17 @@ body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-ind
   </div>
  </section>
  <aside class="panel">
-  <div class="tabs" id="tabs" role="tablist" hidden><button role="tab" data-t="live">Live TV</button><button role="tab" data-t="movies">Movies</button><button role="tab" data-t="series">Series</button><button role="tab" data-t="sports">Sports</button></div>
-  <div id="cw" hidden></div>
+ <div class="side">
   <div class="find"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search channels" aria-label="Search channels"></div>
+  <div class="tabs" id="tabs" role="tablist" hidden><button role="tab" data-t="live">Live TV</button><button role="tab" data-t="movies">Movies</button><button role="tab" data-t="series">Series</button><button role="tab" data-t="sports">Sports</button></div>
   <div class="chips" id="chips"></div>
-  <div class="bar"><button id="back" hidden>← Back</button><select id="grp" aria-label="Group"><option value="">All groups</option></select><span id="count"></span></div>
+ </div>
+ <div class="cont">
+  <div class="bar"><button id="back" hidden>← Back</button><h2 id="ctitle"></h2><select id="grp" aria-label="Group"><option value="">All groups</option></select><span id="count"></span></div>
+  <div id="cw" hidden></div>
   <ul id="list"></ul>
   <div id="empty">Your channels will appear here once you load a playlist or connect an account.</div>
+ </div>
  </aside>
 </main>
 <dialog id="dlg">
@@ -487,7 +525,8 @@ function render(){
   sc.sort((a,b)=>b.s-a.s||a.i-b.i);view=sc;if(sc.length&&sc[0].s<80)fzNote=' (closest matches)'}
  else view=channels.map((c,i)=>({c,i})).filter(x=>inG(x.c));
  $('empty').style.display=channels.length?'none':'block';
- $('count').textContent=channels.length?(view.length===channels.length&&!fzNote?channels.length+' channels':view.length+' of '+channels.length+fzNote):'';
+ {const u=gridMode||curTab==='movies'||curTab==='series'?' titles':' channels',N=n=>n.toLocaleString();$('count').textContent=channels.length?(view.length===channels.length&&!fzNote?N(channels.length)+u:N(view.length)+' of '+N(channels.length)+fzNote):'';
+ $('ctitle').textContent=mode==='recent'?'Recently watched':mode==='episodes'?'Episodes':(typeof TN!=='undefined'&&TN[curTab]||'Channels')+(g==='__fav'?' · Favorites':g?' · '+g:'')}
  let html=view.slice(0,limit).map(({c,i})=>{
   const f=favs.has(c.url),ini=esc((c.name.match(/[A-Za-z0-9]/)||['•'])[0].toUpperCase());
   const img=c.logo?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(c.logo)+'" onload="this.classList.add(\'ok\')" onerror="this.remove()">':'';
@@ -510,9 +549,9 @@ $('grp').onchange=()=>{limit=300;render();syncChips()};
 function chips(){
  if(mode==='recent'){$('chips').innerHTML='<button class="chip" data-g="__clear">🗑 Clear history</button>';return}
  const ct={};channels.forEach(c=>ct[c.group]=(ct[c.group]||0)+1);
- const top=mode==='episodes'?Object.keys(ct).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})):Object.keys(ct).sort((a,b)=>ct[b]-ct[a]).slice(0,10);
- const mk=(v,l)=>'<button class="chip" data-g="'+esc(v)+'">'+esc(l)+'</button>';
- $('chips').innerHTML=mk('','All')+mk('__fav','★ Favorites')+(mode===''?mk('__recent','🕘 Recent'):'')+top.map(g=>mk(g,g)).join('');
+ const top=mode==='episodes'?Object.keys(ct).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})):Object.keys(ct).sort((a,b)=>ct[b]-ct[a]).slice(0,400);
+ const mk=(v,l,n)=>'<button class="chip" data-g="'+esc(v)+'" title="'+esc(l)+'"><span>'+esc(l)+'</span>'+(n!=null?'<em>'+n.toLocaleString()+'</em>':'')+'</button>';
+ $('chips').innerHTML=mk('','All',channels.length)+mk('__fav','★ Favorites')+(mode===''?mk('__recent','🕘 Recent'):'')+top.map(g=>mk(g,g,ct[g])).join('');
  syncChips();
 }
 function syncChips(){[...$('chips').children].forEach(b=>b.classList.toggle('on',b.dataset.g===$('grp').value))}
