@@ -645,7 +645,8 @@ function playUrl(url,name,vod,meta){
  const modes=guess(url);if(TX.has(url)&&!modes.includes('tstx'))modes.unshift('tstx');
  lastErr='';clearInterval(cush);cush=0;v.classList.remove('islive');audReset();sess={orig:url,modes,k:0,started:false,fails:0,lastTs:Date.now(),lastT:-1,vod:!!vod,meta:meta||null,resumeAt:0,resumed:false,logged:false,guard:0};
  if(meta&&vod){const h=histGet(url);if(h&&!h.done&&h.t>=15&&h.d-h.t>=30)sess.resumeAt=h.t;if(meta.pos>=5)sess.resumeAt=meta.pos}
- if(vod&&window.IPTV_PROXY)checkThenPlay(sess);else tryMode(url,modes,0);
+ tryMode(url,modes,0);
+ if(vod&&window.IPTV_PROXY)loadTracks(sess);else info=null;
 }
 async function diagnose(orig){
  try{
@@ -942,26 +943,15 @@ async function audPlay(t){if(!au||!sess)return;au.base=Math.max(0,Math.min(t,au.
 const audCut=()=>{if(au&&au.dur&&v.currentTime<au.dur-90){audPlay(v.currentTime);return true}return false};
 /* check the file before playing, so menus appear only when there is something to choose */
 let info=null;
-/* one check at a time (providers often allow a single connection), remembered for instant replays */
-const PK=new Map();let pk=null;
-function peek(url){
- if(PK.has(url))return Promise.resolve(PK.get(url));
- if(pk){if(pk.url===url)return pk.p;pk.c.abort()}
- const c=new AbortController(),timer=setTimeout(()=>c.abort(),8000),me=pk={url,c};
- me.p=fetch('/tracks?u='+encodeURIComponent(url),{signal:c.signal}).then(r=>r.ok?r.json():null).catch(()=>null).then(j=>{clearTimeout(timer);if(pk===me)pk=null;if(j)PK.set(url,j);return j});
- return me.p;
-}
-/* start checking as soon as a movie or episode is highlighted or touched, if nothing is playing */
-let peekT;
-for(const ev of ['pointerover','focusin','pointerdown'])$('list').addEventListener(ev,e=>{const li=e.target.closest('li[data-i]'),c=li&&channels[+li.dataset.i];clearTimeout(peekT);
- if(window.IPTV_PROXY&&!sess&&c&&c.kind!=='live'&&c.kind!=='series'&&/^https?:/.test(c.url))peekT=setTimeout(()=>peek(c.url),ev==='pointerdown'?0:250)});
-async function checkThenPlay(x){
- info=null;v.onerror=null;if(hls){hls.destroy();hls=null}if(mp){mp.destroy();mp=null}v.removeAttribute('src');v.load();status('Loading…');
- const j=await peek(x.orig);
- if(sess!==x)return;info=j;status('');x.lastTs=Date.now();
- const el=$('audt'),names={hin:'Hindi',eng:'English',spa:'Spanish',tam:'Tamil',tel:'Telugu',fre:'French',ger:'German',ara:'Arabic',jpn:'Japanese',kor:'Korean'};
- if(info){el.innerHTML=info.tracks.map((t,i)=>'<option value="'+i+'">Audio: '+esc(t.title||names[t.lang]||t.lang||'Track '+(i+1))+'</option>').join('');el.value=0;subMenu(info.subs)}
- tryMode(x.orig,x.modes,0);
+/* play at once; the server reads the track list from the video already downloading, so menus follow a moment later */
+async function loadTracks(x){
+ info=null;const names={hin:'Hindi',eng:'English',spa:'Spanish',tam:'Tamil',tel:'Telugu',fre:'French',ger:'German',ara:'Arabic',jpn:'Japanese',kor:'Korean'};
+ for(let i=0;i<20&&sess===x;i++){
+  let j=null;try{j=await(await fetch('/tracks?seen=1&u='+encodeURIComponent(x.orig))).json()}catch(e){}
+  if(sess!==x)return;
+  if(j){info=j;$('audt').innerHTML=j.tracks.map((t,i)=>'<option value="'+i+'">Audio: '+esc(t.title||names[t.lang]||t.lang||'Track '+(i+1))+'</option>').join('');$('audt').value=0;subMenu(j.subs);return}
+  await new Promise(r=>setTimeout(r,i<6?300:1000));
+ }
 }
 /* switch from normal playback to the server stream, keeping the position */
 function audStart(){
