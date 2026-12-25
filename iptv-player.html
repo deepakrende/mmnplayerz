@@ -270,8 +270,7 @@ body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-ind
    <pre id="dbg" hidden></pre>
    <div id="status" role="status"></div>
    <select id="aud" aria-label="Audio language" title="Audio language" hidden></select>
-   <button id="audb" class="audc" hidden>Audio &amp; subtitles</button>
-   <select id="audt" class="audc" aria-label="Audio language" hidden></select>
+      <select id="audt" class="audc" aria-label="Audio language" hidden></select>
    <select id="subs" aria-label="Subtitles" hidden></select><input id="subfile" type="file" accept=".srt,.vtt" hidden>
    <div id="subtext"></div>
    <div id="audbar" hidden><button id="audp" aria-label="Play or pause">❚❚</button><input id="audr" type="range" min="0" max="1000" aria-label="Position"><span id="audl"></span><button id="audm" aria-label="Mute or unmute">🔊</button><button id="audf" aria-label="Fullscreen">⛶</button></div>
@@ -646,7 +645,7 @@ function playUrl(url,name,vod,meta){
  const modes=guess(url);if(TX.has(url)&&!modes.includes('tstx'))modes.unshift('tstx');
  lastErr='';clearInterval(cush);cush=0;v.classList.remove('islive');audReset();sess={orig:url,modes,k:0,started:false,fails:0,lastTs:Date.now(),lastT:-1,vod:!!vod,meta:meta||null,resumeAt:0,resumed:false,logged:false,guard:0};
  if(meta&&vod){const h=histGet(url);if(h&&!h.done&&h.t>=15&&h.d-h.t>=30)sess.resumeAt=h.t;if(meta.pos>=5)sess.resumeAt=meta.pos}
- tryMode(url,modes,0);
+ if(vod&&window.IPTV_PROXY)checkThenPlay(sess);else tryMode(url,modes,0);
 }
 async function diagnose(orig){
  try{
@@ -909,10 +908,10 @@ function subMenu(list){const names={hin:'Hindi',eng:'English',tel:'Telugu',tam:'
  $('subs').innerHTML='<option value="-1">Subtitles: off</option>'+(list||[]).map(s=>'<option value="'+s.i+'">Subtitles: '+esc(s.title||names[s.lang]||s.lang||'Track '+(s.i+1))+'</option>').join('')+'<option value="file">Load subtitle file…</option>'}
 subMenu();
 $('subs').onchange=e=>{const x=e.target.value;if(x==='file'){$('subfile').click();e.target.value='-1';return}
- subN=+x;subFile=false;cues=[];if(au)audPlay(v.currentTime)};
+ subN=+x;subFile=false;cues=[];if(info&&sess&&(au||subN>=0))audStart()};
 $('subfile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{subN=-1;subFile=true;cues=parseSubs(t,0);if(!cues.length)status('No subtitles found in that file.','err')});e.target.value=''};
-setInterval(()=>{if(subSess!==sess){subSess=sess;cues=[];subN=-1;subFile=false;subMenu()}
- $('subs').hidden=!(sess&&sess.vod);
+setInterval(()=>{if(subSess!==sess){subSess=sess;cues=[];subN=-1;subFile=false}
+ $('subs').hidden=!(sess&&sess.vod&&info&&info.subs&&info.subs.length);
  const t=v.currentTime,c=cues.filter(c=>t>=c.a&&t<=c.b).map(c=>c.t).join('\n');if($('subtext').textContent!==c)$('subtext').textContent=c},250);
 setInterval(async()=>{if(!au||subN<0||!subId)return;const id=subId,base=au.base;
  try{const r=await fetch('/subs?id='+id);if(r.ok){const t=await r.text();if(id===subId&&subN>=0)cues=parseSubs(t,base)}}catch(e){}},3000);
@@ -931,7 +930,7 @@ $('aud').onchange=e=>{const t=audList()[+e.target.value];if(t)t.set()};
 /* ---- server audio switching (MP4/MKV): the stream starts at `base`, so currentTime and duration are offset ---- */
 const MP=HTMLMediaElement.prototype,CT=Object.getOwnPropertyDescriptor(MP,'currentTime');
 let au=null;
-function audReset(){if(au){delete v.currentTime;delete v.duration;au=null}$('audbar').hidden=true;$('audt').hidden=true;v.classList.remove('islive');v.controls=true}
+function audReset(){if(au){delete v.currentTime;delete v.duration;au=null}$('audbar').hidden=true;v.classList.remove('islive');v.controls=true}
 async function audPlay(t){if(!au||!sess)return;au.base=Math.max(0,Math.min(t,au.dur?au.dur-5:t));if(subN>=0&&!subFile)cues=[];
  const me=au,n=me.n=(me.n||0)+1;v.onerror=null;v.removeAttribute('src');v.load();status('Loading…');
  if(me.base>1){let k=0;try{k=(await(await fetch('/tracks?u='+encodeURIComponent(sess.orig)+'&at='+me.base.toFixed(1))).json()).key}catch(e){}
@@ -941,26 +940,32 @@ async function audPlay(t){if(!au||!sess)return;au.base=Math.max(0,Math.min(t,au.
  v.onerror=()=>status('This audio track could not be played. Pick another, or choose the episode again.','err');
  v.addEventListener('playing',()=>status(''),{once:true});v.play().catch(()=>{})}
 const audCut=()=>{if(au&&au.dur&&v.currentTime<au.dur-90){audPlay(v.currentTime);return true}return false};
-$('audb').onclick=async()=>{
- if(!sess||!sess.vod)return;const s=sess,at=v.currentTime,old=au?au.a:-1;
- v.onerror=null;v.pause();audReset();v.removeAttribute('src');v.load();status('Reading audio languages…');   /* free the provider connection first */
- let j=null;try{const r=await fetch('/tracks?u='+encodeURIComponent(s.orig));if(r.ok)j=await r.json()}catch(e){}
- if(sess!==s)return;
- au={a:Math.max(0,old),base:0,dur:j?j.duration:0,at};
+/* check the file before playing, so menus appear only when there is something to choose */
+let info=null;
+async function checkThenPlay(x){
+ info=null;v.onerror=null;if(hls){hls.destroy();hls=null}if(mp){mp.destroy();mp=null}v.removeAttribute('src');v.load();status('Loading…');
+ const c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);
+ try{const r=await fetch('/tracks?u='+encodeURIComponent(x.orig),{signal:c.signal});if(r.ok){const j=await r.json();if(sess===x)info=j}}catch(e){}
+ clearTimeout(timer);if(sess!==x)return;status('');x.lastTs=Date.now();
+ const el=$('audt'),names={hin:'Hindi',eng:'English',spa:'Spanish',tam:'Tamil',tel:'Telugu',fre:'French',ger:'German',ara:'Arabic',jpn:'Japanese',kor:'Korean'};
+ if(info){el.innerHTML=info.tracks.map((t,i)=>'<option value="'+i+'">Audio: '+esc(t.title||names[t.lang]||t.lang||'Track '+(i+1))+'</option>').join('');el.value=0;subMenu(info.subs)}
+ tryMode(x.orig,x.modes,0);
+}
+/* switch from normal playback to the server stream, keeping the position */
+function audStart(){
+ if(au)return audPlay(v.currentTime);
+ const at=v.currentTime||sess.resumeAt||0;v.pause();
+ au={a:+$('audt').value||0,base:0,dur:info.duration};
  Object.defineProperty(v,'currentTime',{configurable:true,get:()=>au.base+CT.get.call(v),set:x=>{const n=x-au.base,b=v.buffered;for(let i=0;i<b.length;i++)if(n>=b.start(i)&&n<=b.end(i))return CT.set.call(v,n);audPlay(x)}});
  Object.defineProperty(v,'duration',{configurable:true,get:()=>au.dur||NaN});
- v.classList.add('islive');$('audbar').hidden=!au.dur;v.controls=!au.dur;s.resumed=true;
- if(!j){audPlay(at);setTimeout(()=>status('Could not read the audio languages for this title.','err'),1500);return}
- const el=$('audt'),nm=(t,i)=>t.title||({hin:'Hindi',eng:'English',spa:'Spanish',tam:'Tamil',tel:'Telugu',fre:'French',ger:'German',ara:'Arabic',jpn:'Japanese',kor:'Korean'})[t.lang]||t.lang||'Track '+(i+1);
- el.innerHTML=j.tracks.map((t,i)=>'<option value="'+i+'">Audio: '+esc(nm(t,i))+'</option>').join('');el.value=au.a;el.hidden=j.tracks.length<2;if(!subFile)subMenu(j.subs);$('subs').value=subN;
- audPlay(at);
-};
-$('audt').onchange=e=>{if(!au)return;au.a=+e.target.value;audPlay(v.currentTime)};
+ v.classList.add('islive');$('audbar').hidden=!au.dur;v.controls=!au.dur;sess.resumed=true;audPlay(at);
+}
+$('audt').onchange=e=>{if(!info||!sess)return;if(au)au.a=+e.target.value;audStart()};
 $('audp').onclick=()=>v.paused?v.play():v.pause();
 $('audm').onclick=()=>{v.muted=!v.muted};
 $('audf').onclick=()=>$('fs').click();
 $('audr').onchange=e=>{if(au)v.currentTime=au.dur*e.target.value/1000};
-setInterval(()=>{$('audb').hidden=!(window.IPTV_PROXY&&sess&&sess.vod&&$('audt').hidden&&$('aud').hidden);
+setInterval(()=>{$('audt').hidden=!(sess&&sess.vod&&info&&info.tracks.length>1&&$('aud').hidden);
  if(au&&au.dur){$('audp').textContent=v.paused?'▶':'❚❚';$('audm').textContent=v.muted?'🔇':'🔊';if(document.activeElement!==$('audr'))$('audr').value=1000*v.currentTime/au.dur;$('audl').textContent=fmtT(v.currentTime)+' / '+fmtT(au.dur)}},500);
 
 v.addEventListener('ended',()=>{if(!sess||audCut())return;if(sess.vod){if(mode==='episodes')step(1)}else reconnect('stream ended')});
