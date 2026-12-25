@@ -257,7 +257,7 @@ body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-ind
    </div>
  <section class="stage">
   <div id="vwrap">
-   <video id="v" controls autoplay playsinline webkit-playsinline x-webkit-airplay="allow"></video>
+   <video id="v" controls controlslist="nodownload" oncontextmenu="return false" autoplay playsinline webkit-playsinline x-webkit-airplay="allow"></video>
    <span id="live" hidden>● Live</span>
    <div id="tsbar" hidden><input id="tsr" type="range" min="0" max="1000" step="1" value="1000" aria-label="Replay position"><span id="tsl"></span></div>
    <div id="gtoast" role="status" aria-live="polite" hidden></div>
@@ -942,10 +942,10 @@ async function fetchSection(tab){
   out=arr(st).map(x=>({name:x.name||'Untitled',logo:x.stream_icon||'',group:cm[x.category_id]||'Other',kind:'live',url:pre+'/live/'+cr+x.stream_id+'.'+A.fmt}));
  }else if(tab==='movies'){
   const [c,st]=await Promise.all([getJson(api+'&action=get_vod_categories'),getJson(api+'&action=get_vod_streams')]);const cm=catMap(c);
-  out=arr(st).map(x=>({name:x.name||'Untitled',logo:x.stream_icon||'',group:cm[x.category_id]||'Other',kind:'vod',url:pre+'/movie/'+cr+x.stream_id+'.'+(x.container_extension||'mp4')}));
+  out=arr(st).sort((a,b)=>(+b.added||0)-(+a.added||0)).map(x=>({name:x.name||'Untitled',logo:x.stream_icon||'',group:cm[x.category_id]||'Other',kind:'vod',url:pre+'/movie/'+cr+x.stream_id+'.'+(x.container_extension||'mp4')}));
  }else{
   const [c,st]=await Promise.all([getJson(api+'&action=get_series_categories'),getJson(api+'&action=get_series')]);const cm=catMap(c);
-  out=arr(st).map(x=>({name:x.name||'Untitled',logo:x.cover||'',group:cm[x.category_id]||'Other',kind:'series',series_id:x.series_id,url:'series:'+x.series_id}));
+  out=arr(st).sort((a,b)=>(+b.last_modified||0)-(+a.last_modified||0)).map(x=>({name:x.name||'Untitled',logo:x.cover||'',group:cm[x.category_id]||'Other',kind:'series',series_id:x.series_id,url:'series:'+x.series_id}));
  }
  return A.cache[tab]=out;
 }
