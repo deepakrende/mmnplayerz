@@ -216,6 +216,7 @@ body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-ind
 .scope button.on{background:var(--raise);color:var(--text)}
 @media(min-width:901px){body.browse .side .scope{order:0;margin:0 .8rem .5rem}body.browse .side .chips[data-gs]::before{content:"Results in"}}
 /* UX pass */
+.top .tools{margin-left:auto}
 .panel:has(#q:placeholder-shown) .scope{display:none}
 .lg[style],.poster[style]{background:hsl(var(--h) 38% 24%);color:hsl(var(--h) 90% 85%)}
 .lg::before{font-size:.9em}
@@ -235,30 +236,23 @@ body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-ind
 <body class="browse">
 <header class="top">
  <a class="brand" href="/" aria-label="MMN home"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>MMN</a>
- <div class="src">
-  <input id="url" type="url" placeholder="Paste a playlist or stream link" aria-label="Playlist or stream URL">
-  <button class="pri" id="go">Load</button>
- </div>
  <div class="tools">
       <span id="acc" hidden><a id="accT" href="/me" title="My access: devices, data used, sign in a TV"></a> <a id="meM" href="/me">My access</a></span>
   <button id="inst" hidden>Install app</button>
     <button id="xt">Xtream login</button>
-  <details class="mm"><summary class="ib" aria-label="More options" title="More"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="menu"><button class="ib" id="file" title="Open playlist file" aria-label="Open playlist file"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">Open playlist file</span></button><button class="ib" id="paste" title="Paste M3U text" aria-label="Paste M3U text"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></svg><span class="lbl">Paste M3U text</span></button><button class="ib" id="kb" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><span style="font-weight:700">?</span><span class="lbl">Keyboard shortcuts</span></button></div></details>
+  <details class="mm"><summary class="ib" aria-label="More options" title="More"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="menu"><button class="ib" id="kb" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><span style="font-weight:700">?</span><span class="lbl">Keyboard shortcuts</span></button></div></details>
  </div>
- <input id="fi" type="file" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl" hidden>
-</header>
+ </header>
 <div id="exb" role="status" hidden><span id="exbt"></span><button id="excopy">Copy renewal message</button><button id="exx" aria-label="Dismiss">×</button></div>
 <main>
 <div id="welcome">
     <div class="wc">
      <h2 id="whead">Your TV, in any browser</h2>
-     <p id="wtext">Connect an Xtream account or load an M3U playlist. Live HLS and MPEG-TS streams play on phone, tablet, laptop and TV.</p>
+     <p id="wtext">Sign in with your Xtream account. Live HLS and MPEG-TS streams play on phone, tablet, laptop and TV.</p>
      <div class="wb" id="wb">
       <button class="pri big" data-do="xt">Connect Xtream account</button>
-      <button class="big" data-do="paste">Paste an M3U playlist</button>
-      <button class="big" data-do="file">Open a playlist file</button>
-     </div>
-     <small>MMN plays only what you load. Use playlists you are licensed to watch.</small>
+      </div>
+     <small>MMN plays only what you load. Use accounts you are licensed to watch.</small>
     </div>
    </div>
  <section class="stage">
@@ -298,17 +292,10 @@ body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-ind
   <div class="bar"><button id="back" hidden>← Back</button><h2 id="ctitle"></h2><select id="grp" aria-label="Group"><option value="">All groups</option></select><span id="count"></span></div>
   <div id="cw" hidden></div>
   <ul id="list"></ul>
-  <div id="empty">Your channels will appear here once you load a playlist or connect an account.</div>
+  <div id="empty">Your channels will appear here once you connect an account.</div>
  </div>
  </aside>
 </main>
-<dialog id="dlg">
- <form method="dialog">
-  <h3>Paste M3U playlist</h3>
-  <textarea id="ta" placeholder="#EXTM3U&#10;#EXTINF:-1 group-title=&quot;News&quot;,Channel name&#10;https://…" aria-label="M3U text"></textarea>
-  <div class="acts"><button value="x">Cancel</button><button class="pri" id="ok" value="ok">Load playlist</button></div>
- </form>
-</dialog>
 <dialog id="xdlg">
  <form method="dialog" id="xform">
   <h3>Connect Xtream account</h3>
@@ -498,12 +485,6 @@ async function loadUrl(u){
  }catch(e){/* CORS or a raw stream: try playing it directly */}
  playUrl(u,u.split('/').pop()||'Stream');
 }
-$('go').onclick=()=>loadUrl($('url').value);
-$('url').onkeydown=e=>{if(e.key==='Enter')loadUrl(e.target.value)};
-$('file').onclick=()=>$('fi').click();
-$('fi').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(loadText)};
-$('paste').onclick=()=>$('dlg').showModal();
-$('ok').onclick=()=>{loadText($('ta').value)};
 
 /* ---------- Channel list ---------- */
 
