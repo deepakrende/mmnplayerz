@@ -1,1124 +1,960 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MMN</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238b7bff'/%3E%3Cpath d='M12 9v14l11-7z' fill='%23140e40'/%3E%3C/svg%3E"><meta name="theme-color" content="#0b1020"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0b1020;--bg2:#10162b;--panel:#141b33;--raise:#1d2547;--line:#27305a;--text:#edf0ff;--dim:#8f99c4;--acc:#8b7bff;--acc2:#bdb3ff;--live:#ff4d6d;--err:#ff7a8a;--ok:#5fd6a0;
---fd:"Bricolage Grotesque","Avenir Next","Segoe UI Variable Display",system-ui,sans-serif;--fb:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-*{box-sizing:border-box}[hidden]{display:none!important}
-html{font-size:16px}@media(min-width:1700px){html{font-size:19px}}
-html,body{margin:0}
-body{height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--text);font:400 1rem/1.45 var(--fb);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:.55rem .9rem;transition:background .15s,border-color .15s}
-button:hover{background:var(--raise);border-color:#3b4682}
-button.pri{background:var(--acc);border-color:var(--acc);color:#140e40;font-weight:600}
-button.pri:hover{background:var(--acc2);border-color:var(--acc2)}
-button.big{padding:.8rem 1.2rem;font-weight:600}
-.ib{display:grid;place-items:center;width:2.6rem;height:2.6rem;padding:0}
-.i{width:1.2rem;height:1.2rem}
-:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
-.top{display:flex;align-items:center;gap:1rem;padding:.8rem 1.25rem;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:.6rem;font:700 1.45rem/1 var(--fd);letter-spacing:-.02em;color:var(--text);text-decoration:none}
-.mark{width:2rem;height:2rem;border-radius:.65rem;background:var(--acc);display:grid;place-items:center;color:#140e40}
-.src{flex:1;max-width:46rem;margin:0 auto;display:flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:.25rem}
-.src:focus-within{border-color:var(--acc)}
-.src input{flex:1;min-width:0;background:none;border:0;outline:0;padding:.4rem 1rem}
-.src button{border:0;border-radius:999px}
-.tools{display:flex;gap:.5rem;align-items:center}
-#acc{font-size:.8rem;color:var(--dim);white-space:nowrap}#acc a{color:var(--acc2);margin-left:.35rem}#acc.soon #accT{color:var(--err)}#accT{color:var(--dim);margin-left:0!important}#meM{display:none}
-@media(max-width:700px){#accT{display:none}#meM{display:inline}}
-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(21rem,29vw,30rem);gap:1.25rem;padding:1.25rem}
-.stage{display:flex;flex-direction:column;gap:1rem;min-width:0;min-height:0}
-#vwrap{position:relative;aspect-ratio:16/9;width:min(100%,calc((100dvh - 11.5rem)*16/9));margin:0 auto;background:#000;border-radius:1.25rem;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
-video{display:block;width:100%;height:100%;background:#000}
-.rp{display:none;font-weight:700;font-size:.78rem;letter-spacing:.2px}body.pl #rw,body.pl #ff{display:grid}body.lv #rw30,body.lv #golive{display:grid}
-#golive{color:var(--live)}#golive.on{background:var(--live);color:#fff;border-color:var(--live)}
-#hand{display:none}body.pl #hand{display:grid}#hqr svg{display:block;width:100%;height:auto;border-radius:.6rem}#vwrap{touch-action:pan-y}#vwrap:fullscreen,#vwrap:-webkit-full-screen{touch-action:none}
-#live.late{background:#3a4170;cursor:pointer}#live{cursor:default}
-#tsbar{position:absolute;z-index:3;left:.9rem;right:.9rem;bottom:3.4rem;display:flex;align-items:center;gap:.6rem;transition:opacity .25s}
-#tsbar[hidden]{display:none}#vwrap:not(.act):not(.paused) #tsbar{opacity:0;pointer-events:none}
-#tsr{flex:1;accent-color:var(--live);height:1.4rem;margin:0}#tsl{font:700 .75rem/1 var(--fd);background:#000a;color:#fff;padding:.3rem .5rem;border-radius:.4rem;min-width:3.2rem;text-align:center}
-#gtoast{position:absolute;z-index:4;left:50%;top:42%;transform:translate(-50%,-50%);background:#000b;color:#fff;font:700 1rem/1.2 var(--fd);padding:.7rem 1.1rem;border-radius:.8rem;pointer-events:none;max-width:80%;text-align:center}
-#live{position:absolute;z-index:2;top:.9rem;left:.9rem;background:var(--live);color:#fff;font:700 .8rem/1 var(--fd);padding:.4rem .65rem;border-radius:.5rem}
-#status{position:absolute;z-index:3;top:.9rem;left:50%;transform:translateX(-50%);max-width:calc(100% - 7rem);background:rgba(11,16,32,.9);border:1px solid var(--line);padding:.45rem 1rem;border-radius:999px;font-size:.9rem;pointer-events:none;display:none}
-#status.busy::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.6em;border:2px solid var(--acc2);border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;vertical-align:-.1em}
-#welcome{position:absolute;inset:0;z-index:1;display:grid;place-items:center;background:var(--bg2);padding:1.5rem;text-align:center}
-.wc{max-width:34rem;animation:rise .6s ease both}
-.wc h2{margin:0 0 .8rem;font:700 clamp(1.7rem,3.4vw,2.7rem)/1.05 var(--fd);letter-spacing:-.03em}
-.wc p{margin:0 0 1.4rem;color:var(--dim)}
-.wb{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;margin-bottom:1.2rem}
-.wc small{color:var(--dim);opacity:.8}
-.now{display:flex;align-items:center;gap:1rem;width:min(100%,calc((100dvh - 11.5rem)*16/9));margin:0 auto}
-.meta{flex:1;min-width:0}
-.meta h2{margin:0;font:700 1.4rem/1.15 var(--fd);letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta p{margin:.15rem 0 0;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ctl{display:flex;gap:.5rem}
-.lg{position:relative;flex:none;display:grid;place-items:center;width:3rem;height:3rem;border-radius:.8rem;background:#222b58;color:var(--acc2);font:700 1.1rem var(--fd);overflow:hidden}
-.lg::before{content:attr(data-ini)}
-.lg img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:.35rem;background:#0b1020;opacity:0;transition:opacity .2s}
-.lg img.ok{opacity:1}
-#nlogo{width:3.5rem;height:3.5rem}
-.panel{display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:1.25rem;overflow:hidden}
-.find{position:relative;margin:.9rem .9rem .5rem}
-.find .i{position:absolute;left:.9rem;top:50%;transform:translateY(-50%);color:var(--dim)}
-.find input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:.7rem 1rem .7rem 2.6rem}
-.find input:focus{border-color:var(--acc);outline:0}
-.chips{display:flex;gap:.5rem;overflow-x:auto;padding:.25rem .9rem .5rem;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;border-radius:999px;padding:.35rem .85rem;font-size:.9rem;color:var(--dim)}
-.chip.on{background:var(--acc);border-color:var(--acc);color:#140e40;font-weight:600}
-.bar{display:flex;gap:.75rem;align-items:center;padding:.25rem .9rem .6rem;color:var(--dim);font-size:.85rem}
-.bar select{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:.4rem .6rem}
-#list{flex:1;overflow:auto;margin:0;padding:0 0 .5rem;list-style:none;overscroll-behavior:contain}
-#list li{display:grid;grid-template-columns:auto 1fr auto;gap:.8rem;align-items:center;margin:.1rem .5rem;padding:.55rem .6rem;border-radius:.9rem;cursor:pointer}
-#list li:hover{background:var(--raise)}
-#list li.on{background:var(--raise);box-shadow:inset 0 0 0 1px var(--acc)}
-#list li:focus-visible{outline-offset:-3px}
-#list li#more{display:block;text-align:center;color:var(--acc2);font-weight:600}
-.n{min-width:0;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.n small{display:block;color:var(--dim);font-weight:400;overflow:hidden;text-overflow:ellipsis}
-.act{display:flex;align-items:center;gap:.25rem}
-.fav{background:none;border:0;padding:.3rem .5rem;font-size:1.15rem;color:var(--dim);border-radius:8px}
-.fav.is{color:#ffc857}
-.eq{display:flex;gap:2px;align-items:flex-end;height:.9rem}
-.eq b{width:3px;background:var(--acc2);border-radius:2px;animation:eq 1s ease-in-out infinite}
-.eq b:nth-child(2){animation-delay:.2s}.eq b:nth-child(3){animation-delay:.4s}
-#empty{margin:auto;padding:2rem;text-align:center;color:var(--dim);max-width:20rem}
-dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:1.25rem;padding:1.5rem;width:min(30rem,92vw)}
-dialog::backdrop{background:rgba(5,8,20,.7);backdrop-filter:blur(6px)}
-dialog h3{margin:0 0 1rem;font:700 1.3rem var(--fd);letter-spacing:-.02em}
-.fld{display:grid;gap:.3rem;margin-bottom:.8rem;color:var(--dim);font-size:.85rem}
-.fld input,.fld select,dialog textarea{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:.7rem .9rem;font-size:1rem}
-dialog textarea{width:100%;height:14rem;font:.85rem ui-monospace,Menlo,monospace}
-.row{display:flex;gap:.75rem}.row>*{flex:1}
-.chk{display:flex;gap:.5rem;align-items:center;color:var(--dim);font-size:.9rem}
-#xmsg{min-height:1.4em;color:var(--dim);font-size:.9rem}
-.acts{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem}
-.tabs{display:flex;gap:.25rem;padding:.7rem .9rem 0;border-bottom:1px solid var(--line)}
-.tabs button{flex:1;border:0;background:none;border-radius:10px 10px 0 0;padding:.6rem .3rem;color:var(--dim);font-weight:600;border-bottom:3px solid transparent}
-.tabs button:hover{background:var(--raise)}
-.tabs button.on{color:var(--text);border-bottom-color:var(--acc)}
-#back{padding:.35rem .7rem;font-size:.85rem}
-#list.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr));gap:.9rem .7rem;padding:.6rem .9rem 1rem;align-content:start}
-#list.grid li{display:block;margin:0;padding:0;background:none!important;box-shadow:none!important}
-.poster{position:relative;display:grid;place-items:center;aspect-ratio:2/3;border-radius:.8rem;background:#222b58;color:var(--acc2);font:700 1.6rem var(--fd);overflow:hidden;margin-bottom:.4rem}
-.poster::before{content:attr(data-ini)}
-.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s}
-.poster img.ok{opacity:1}
-.poster .fav{position:absolute;z-index:1;top:.25rem;right:.25rem;background:rgba(11,16,32,.75);padding:.15rem .4rem;font-size:1rem}
-.card:hover .poster,.card:focus-visible .poster,.card.on .poster{box-shadow:0 0 0 2px var(--acc)}
-.card .n{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:.88rem}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes rise{from{opacity:0;transform:translateY(14px)}}
-@keyframes eq{0%,100%{height:25%}50%{height:100%}}
-@media(max-width:900px){
- .top{flex-wrap:wrap;gap:.6rem;padding:.6rem .8rem}
- .src{order:3;flex-basis:100%;max-width:none}.tools{margin-left:auto}
- main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);gap:.75rem;padding:.75rem}
- #vwrap,.now{width:100%}#vwrap{border-radius:1rem}
- #nlogo{width:2.6rem;height:2.6rem}.meta h2{font-size:1.15rem}
- .ctl #pip{display:none}
-}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-controls-time-remaining-display{display:none}
-#dbg{position:absolute;left:8px;bottom:56px;right:8px;margin:0;padding:6px 8px;background:rgba(0,0,0,.72);color:#9ff0c0;font:12px/1.4 ui-monospace,Consolas,monospace;white-space:pre-wrap;border-radius:8px;pointer-events:none;z-index:5}
-:root{color-scheme:dark}
-#status.err{border-color:var(--err);border-radius:1rem;pointer-events:auto;line-height:1.35;text-align:center;max-height:8rem;overflow:auto}
-#status.err.rt{cursor:pointer}#status.err.rt::after{content:"Tap to try again";display:block;margin-top:.35rem;color:var(--acc2);font-weight:600}
-@keyframes sh{to{background-position:-200% 0}}
-.sk{cursor:default!important}.sk .lg,.sk .n b,.sk .n small{background:linear-gradient(90deg,#1d2547 25%,#27305a 50%,#1d2547 75%) 0 0/200% 100%;animation:sh 1.2s linear infinite;border-radius:.6rem}
-.sk .n b{display:block;height:.9rem;width:70%}.sk .n small{height:.6rem;width:40%;margin-top:.4rem}
-#empty .pri{margin-top:.8rem}
-#cw{margin:0 0 1.2rem;text-align:left}#cw h3{margin:0 0 .5rem;font:700 1rem var(--fd);color:var(--dim)}
-#cw button{display:flex;align-items:center;gap:.7rem;width:100%;margin:0 0 .4rem;padding:.5rem .7rem;text-align:left;border-radius:.9rem}
-#cw .n{flex:1}#cw .pg{display:block;height:3px;margin-top:.3rem;background:var(--line);border-radius:2px;overflow:hidden}#cw .pg b{display:block;height:100%;background:var(--acc)}
-.keys{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1rem;margin:0}.keys dt{font:600 .85rem ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:.5rem;padding:.15rem .5rem;justify-self:start}.keys dd{margin:0;color:var(--dim);align-self:center}
-#list li:focus-visible{background:var(--raise);box-shadow:inset 0 0 0 3px var(--acc2)}
-@media(pointer:coarse){#kb{display:none}}
-@media(min-width:1700px){main{grid-template-columns:minmax(0,1fr) clamp(28rem,32vw,38rem)}#list li{padding:.75rem .8rem;margin:.15rem .6rem}.lg{width:3.6rem;height:3.6rem}:focus-visible{outline-width:4px}.chip{padding:.5rem 1.1rem}}
-@media(max-width:900px){.now{flex-wrap:wrap}.meta{flex:1 1 calc(100% - 4rem)}.ctl{flex:1 1 100%;overflow-x:auto;scrollbar-width:none;padding-bottom:.2rem}.ctl::-webkit-scrollbar{display:none}.ctl .ib{flex:none;width:2.4rem;height:2.4rem}#cw button:nth-of-type(n+3){display:none}.wc h2{font-size:1.5rem}}
-@media(max-width:560px){.brand{font-size:1.2rem}.mark{width:1.7rem;height:1.7rem}.tools{gap:.35rem}.tools .ib{width:2.3rem;height:2.3rem}#xt{padding:.45rem .7rem;font-size:.9rem}.top{padding:.5rem .7rem}}
-.acts{flex-wrap:wrap}
-#exb{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap;padding:.6rem 1.25rem;background:#3a2c14;border-bottom:1px solid #7a5a22;color:#ffd9a0;font-size:.9rem}
-#exb span{flex:1;min-width:12rem}#exb button{padding:.35rem .8rem;font-size:.85rem}
-@media(min-width:901px){body.hasb #vwrap,body.hasb .now{width:min(100%,calc((100dvh - 15rem)*16/9))}}
-.lbl{display:none}
-.mm{position:relative}.mm summary{list-style:none;cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:12px}.mm summary::-webkit-details-marker{display:none}.mm summary:hover{background:var(--raise);border-color:#3b4682}
-.mm .menu{display:none;position:absolute;right:0;top:calc(100% + .4rem);z-index:20;min-width:15rem;flex-direction:column;gap:.15rem;background:var(--panel);border:1px solid var(--line);border-radius:1rem;padding:.4rem;box-shadow:0 14px 40px #000a}
-.mm[open] .menu{display:flex}.ctl .mm .menu{top:auto;bottom:calc(100% + .4rem)}
-.mm .menu .ib{display:flex;align-items:center;justify-content:flex-start;gap:.7rem;width:auto;height:auto;padding:.65rem .8rem;border:0;background:none;white-space:nowrap}.mm .menu .ib:hover{background:var(--raise)}
-.mm .lbl{display:inline;font-weight:500}
-.mm .menu #pip,.mm .menu #hand{display:flex}body:not(.pl) .mm .menu #hand{display:none}
-#thr{display:grid}body.theatre #thr{background:var(--acc);border-color:var(--acc);color:#140e40}
-@media(min-width:901px){body.theatre main{grid-template-columns:minmax(0,1fr)}body.theatre .panel{display:none}body.theatre #vwrap,body.theatre .now{width:min(100%,calc((100dvh - 9rem)*16/9))}body.theatre.hasb #vwrap,body.theatre.hasb .now{width:min(100%,calc((100dvh - 12rem)*16/9))}}
-@media(max-width:900px){#thr{display:none}.mm .menu #pip{display:none}.ctl{overflow:visible;flex-wrap:wrap;justify-content:flex-end;gap:.3rem}.ctl .ib{width:2.3rem;height:2.3rem}.ctl .mm .menu{right:0}}
-@media(max-width:900px){#welcome{overflow:auto;padding:.8rem}.wc h2{margin-bottom:.6rem}.wc>p,.wc small{display:none}.wb{margin-bottom:0}.wb .big{padding:.55rem .9rem;font-size:.9rem}#cw{margin-bottom:0}}
-#welcome{position:static;grid-column:1/-1;min-height:0;border:1px solid var(--line);border-radius:1.25rem}
-#welcome:not([hidden])~.panel{display:none}
-body.browse .stage{display:none}
-body.browse main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
-body.browse .panel{width:100%;max-width:92rem;margin:0 auto}
-body.browse #list:not(.grid){display:grid;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));gap:.1rem .5rem;align-content:start;padding:.4rem .5rem 1rem}
-body.browse #list.grid{grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:1.1rem .9rem}
-#list li#more{grid-column:1/-1}
-body.browse .tabs{padding:.9rem 1.2rem 0}body.browse .find{margin:.9rem 1.2rem .5rem}body.browse .chips,body.browse .bar{padding-inline:1.2rem}
-.panel #cw{margin:0;padding:.7rem 1.2rem 0;text-align:left}.panel #cw h3{margin:0 0 .5rem;font:700 .95rem var(--fd);color:var(--dim)}
-.cwr{display:flex;gap:.6rem;overflow-x:auto;padding-bottom:.5rem;scrollbar-width:thin}
-#cw .cwr button{flex:0 0 17rem;width:17rem;margin:0}
-body.watch .panel #cw,body.browse #vback{display:none}
-body.watch #vback{display:grid}
-@media(max-width:900px){#cw .cwr button:nth-of-type(n+3){display:flex}#cw .cwr button{flex-basis:14rem;width:14rem}body.browse #list:not(.grid){grid-template-columns:1fr}body.browse #list.grid{grid-template-columns:repeat(auto-fill,minmax(6.5rem,1fr))}body.browse .tabs{padding:.7rem .9rem 0}body.browse .find{margin:.7rem .9rem .4rem}body.browse .chips,body.browse .bar{padding-inline:.9rem}}
-@media(min-width:1700px){body.browse #list:not(.grid){grid-template-columns:repeat(auto-fill,minmax(24rem,1fr))}body.browse .panel{max-width:120rem}}
-body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-index:30;max-width:min(36rem,92vw)}
-/* wrappers are transparent unless the sidebar layout is active */
-.side,.cont{display:contents}
-.tabs{order:1}#cw{order:2}.find{order:3}.chips{order:4}.bar{order:5}#list{order:6}#empty{order:7}
-.chip span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip em{display:none;font-style:normal;opacity:.7;font-size:.8rem}
-.chip:nth-child(n+15){display:none}
-#ctitle{display:none;margin:0;font:700 1.35rem var(--fd);letter-spacing:-.02em;color:var(--text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#acc{display:flex;align-items:center;gap:.5rem}#acc a{margin:0}
-#accT{padding:.35rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text)!important;text-decoration:none;font-size:.82rem}
-#acc.soon #accT{border-color:var(--err);color:var(--err)!important}
-#meM{color:var(--dim);text-decoration:none;font-size:.82rem}
-.card:focus-visible{outline:0}
-@media(min-width:901px){
- body.browse .panel{display:grid;grid-template-columns:clamp(14.5rem,17vw,20rem) minmax(0,1fr);max-width:none;margin:0}
- body.browse .side{display:flex;flex-direction:column;min-height:0;background:var(--bg2);border-right:1px solid var(--line)}
- body.browse .cont{display:flex;flex-direction:column;min-height:0;min-width:0}
- body.browse .side .find{order:0;margin:.9rem .8rem .4rem}
- body.browse .side .tabs{flex-direction:column;gap:.15rem;padding:.3rem .6rem;border-bottom:1px solid var(--line);flex:none}
- body.browse .side .tabs button{flex:none;text-align:left;border:0;border-radius:10px;padding:.62rem .8rem;font-size:.98rem}
- body.browse .side .tabs button.on{background:var(--raise);color:var(--text);box-shadow:inset 3px 0 0 var(--acc)}
- body.browse .side .chips{flex:1;min-height:0;flex-direction:column;flex-wrap:nowrap;gap:.1rem;overflow-x:hidden;overflow-y:auto;padding:.5rem .6rem 1rem;scrollbar-width:thin}
- body.browse .side .chips::before{content:"Categories";padding:.2rem .8rem .35rem;font:700 .72rem var(--fb);letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
- body.browse .side .chip,body.browse .side .chip:nth-child(n+15){display:flex;justify-content:space-between;align-items:center;gap:.6rem;width:100%;border:0;background:none;border-radius:10px;padding:.5rem .8rem;font-size:.92rem;text-align:left}
- body.browse .side .chip:hover{background:var(--raise)}
- body.browse .side .chip.on{background:var(--raise);color:var(--text);box-shadow:inset 3px 0 0 var(--acc)}
- body.browse .side .chip em{display:inline}
- body.browse .cont .bar{order:0;padding:1rem 1.4rem .3rem;gap:1rem;font-size:.9rem}
- body.browse .cont .bar #grp{display:none}body.browse #ctitle{display:block}body.browse #count{margin-left:auto;white-space:nowrap}
- body.browse .panel #cw{padding:.5rem 1.4rem 0}
- body.browse #cw .cwr button{flex-basis:15rem;width:15rem}
- body.browse #list:not(.grid){grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));padding:.4rem 1rem 1rem}
- body.browse #list.grid{grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:1.2rem 1rem;padding:.7rem 1.4rem 1.4rem}
- body.browse .panel :focus-visible{outline-width:2px;outline-offset:-2px}
-}
-@media(min-width:1700px){body.browse .panel{grid-template-columns:clamp(18rem,16vw,24rem) minmax(0,1fr)}body.browse #list.grid{grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr))}body.browse .side .chip{font-size:1.02rem}body.browse .panel :focus-visible{outline-width:3px}}
-.scope{order:3;display:flex;gap:.2rem;padding:.15rem;margin:0 .9rem .4rem;border:1px solid var(--line);border-radius:999px;background:var(--bg)}
-.scope button{flex:1;border:0;background:none;border-radius:999px;padding:.3rem .5rem;font-size:.78rem;font-weight:600;color:var(--dim)}
-.scope button.on{background:var(--raise);color:var(--text)}
-@media(min-width:901px){body.browse .side .scope{order:0;margin:0 .8rem .5rem}body.browse .side .chips[data-gs]::before{content:"Results in"}}
-/* UX pass */
-.audc{position:absolute;z-index:4;top:.9rem;right:.9rem;background:rgba(11,16,32,.9);border:1px solid var(--line);border-radius:10px;padding:.45rem .7rem;font-weight:600}
-#audbar{position:absolute;z-index:3;left:.9rem;right:.9rem;bottom:3.4rem;display:flex;gap:.6rem;align-items:center;background:#000a;border-radius:.6rem;padding:.3rem .6rem;font-size:.8rem}#audr{flex:1;min-width:0;accent-color:var(--acc)}#audbar{bottom:.7rem;color:#fff}#audbar button{border:0;background:none;padding:.3rem .5rem;min-width:2.2rem}#vwrap:not(.act):not(.paused) #audbar{opacity:0;pointer-events:none}#audbar:focus-within{opacity:1!important}
-#aud{position:absolute;z-index:4;top:.9rem;right:.9rem;max-width:45%;background:rgba(11,16,32,.9);border:1px solid var(--line);border-radius:10px;padding:.45rem .6rem;font-weight:600}
-#list li .n small.path{color:var(--acc2);font-size:.9rem;font-weight:600;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.top .tools{margin-left:auto}
-.panel:has(#q:placeholder-shown) .scope{display:none}
-.lg[style],.poster[style]{background:hsl(var(--h) 38% 24%);color:hsl(var(--h) 90% 85%)}
-.lg::before{font-size:.9em}
-@media(max-width:900px){
- body.watch .src{display:none}
- body.watch .now{gap:.5rem}
- body.watch #nlogo{display:none}
- body.watch .meta{flex:1 1 calc(100% - 3.5rem)}
- body.watch .panel .tabs{padding-top:.2rem}
- body.watch .panel .find{margin:.5rem .7rem .3rem}
- body.watch .panel .find input{padding-block:.5rem}
- body.watch .panel .chips{flex:none;padding-inline:.7rem}
- body.watch .panel:not(:has(.chip:nth-child(15))) .bar:has(#back[hidden]){display:none}
-}
-</style>
-</head>
-<body class="browse">
-<header class="top">
- <a class="brand" href="/" aria-label="MMN home"><span class="mark"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>MMN</a>
- <div class="tools">
-      <span id="acc" hidden><a id="accT" href="/me" title="My access: devices, data used, sign in a TV"></a> <a id="meM" href="/me">My access</a></span>
-  <button id="inst" hidden>Install app</button>
-    <button id="xt">Xtream login</button>
-  <details class="mm"><summary class="ib" aria-label="More options" title="More"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="menu"><button class="ib" id="kb" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><span style="font-weight:700">?</span><span class="lbl">Keyboard shortcuts</span></button></div></details>
- </div>
- </header>
-<div id="exb" role="status" hidden><span id="exbt"></span><button id="excopy">Copy renewal message</button><button id="exx" aria-label="Dismiss">×</button></div>
-<main>
-<div id="welcome">
-    <div class="wc">
-     <h2 id="whead">Your TV, in any browser</h2>
-     <p id="wtext">Sign in with your Xtream account. Live HLS and MPEG-TS streams play on phone, tablet, laptop and TV.</p>
-     <div class="wb" id="wb">
-      <button class="pri big" data-do="xt">Connect Xtream account</button>
-      </div>
-     <small>MMN plays only what you load. Use accounts you are licensed to watch.</small>
-    </div>
-   </div>
- <section class="stage">
-  <div id="vwrap">
-   <video id="v" controls controlslist="nodownload" oncontextmenu="return false" autoplay playsinline webkit-playsinline x-webkit-airplay="allow"></video>
-   <span id="live" hidden>● Live</span>
-   <div id="tsbar" hidden><input id="tsr" type="range" min="0" max="1000" step="1" value="1000" aria-label="Replay position"><span id="tsl"></span></div>
-   <div id="gtoast" role="status" aria-live="polite" hidden></div>
-   <pre id="dbg" hidden></pre>
-   <div id="status" role="status"></div>
-   <select id="aud" aria-label="Audio language" title="Audio language" hidden></select>
-   <button id="audb" class="audc" hidden>Audio language</button>
-   <select id="audt" class="audc" aria-label="Audio language" hidden></select>
-   <div id="audbar" hidden><button id="audp" aria-label="Play or pause">❚❚</button><input id="audr" type="range" min="0" max="1000" aria-label="Position"><span id="audl"></span><button id="audm" aria-label="Mute or unmute">🔊</button><button id="audf" aria-label="Fullscreen">⛶</button></div>
-  </div>
-  <div class="now">
-   <button class="ib" id="vback" aria-label="Back to content" title="Back to content (Esc)"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
-   <span class="lg" id="nlogo" data-ini="▶"></span>
-   <div class="meta"><h2 id="title">Nothing playing</h2><p id="sub">Choose a channel to start</p></div>
-   <div class="ctl">
-    <button class="ib rp" id="rw30" title="Back 30 seconds" aria-label="Back 30 seconds"><span>↺30</span></button>
-    <button class="ib rp" id="rw" title="Back 10 seconds (← or J)" aria-label="Back 10 seconds"><span>↺10</span></button>
-    <button class="ib rp" id="ff" title="Forward 10 seconds (→ or L)" aria-label="Forward 10 seconds"><span>10↻</span></button>
-    <button class="ib rp" id="golive" title="Back to live (End)" aria-label="Back to live"><span>LIVE</span></button>
-    <button class="ib" id="prev" title="Previous channel (↑)" aria-label="Previous channel"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 20 9 12l10-8zM5 4v16"/></svg></button>
-    <button class="ib" id="next" title="Next channel (↓)" aria-label="Next channel"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 4 10 8-10 8zM19 4v16"/></svg></button>
-    <button class="ib" id="thr" title="Hide or show the channel list (T)" aria-label="Hide or show the channel list"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
-    <button class="ib" id="fs" title="Fullscreen (F)" aria-label="Fullscreen"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-    <details class="mm"><summary class="ib" aria-label="More player options" title="More"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="menu"><button class="ib" id="pip" title="Picture in picture (P)" aria-label="Picture in picture"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="6" height="4" rx="1"/></svg><span class="lbl">Picture in picture</span></button><button class="ib" id="hand" title="Continue on another device" aria-label="Continue on another device"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="14" height="10" rx="2"/><path d="M8 19h2M6 15v4"/><rect x="17" y="9" width="5" height="11" rx="1.5"/></svg><span class="lbl">Continue on another device</span></button></div></details>
-                   </div>
-  </div>
- </section>
- <aside class="panel">
- <div class="side">
-  <div class="find"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search channels" aria-label="Search channels"></div>
-  <div class="scope" id="scope" role="group" aria-label="Search scope" hidden><button data-s="all">Everywhere</button><button data-s="here">This section</button></div>
-  <div class="tabs" id="tabs" role="tablist" hidden><button role="tab" data-t="live">Live TV</button><button role="tab" data-t="movies">Movies</button><button role="tab" data-t="series">Series</button><button role="tab" data-t="sports">Sports</button></div>
-  <div class="chips" id="chips"></div>
- </div>
- <div class="cont">
-  <div class="bar"><button id="back" hidden>← Back</button><h2 id="ctitle"></h2><select id="grp" aria-label="Group"><option value="">All groups</option></select><span id="count"></span></div>
-  <div id="cw" hidden></div>
-  <ul id="list"></ul>
-  <div id="empty">Your channels will appear here once you connect an account.</div>
- </div>
- </aside>
-</main>
-<dialog id="xdlg">
- <form method="dialog" id="xform">
-  <h3>Connect Xtream account</h3>
-  <label class="fld">Server URL<input id="xs" type="text" placeholder="http://example.com:8080" autocomplete="url"></label>
-  <div class="row">
-   <label class="fld">Username<input id="xu" type="text" autocomplete="username"></label>
-   <label class="fld">Password<input id="xp" type="password" autocomplete="current-password"></label>
-  </div>
-  <div class="row">
-   <label class="fld">Stream format<select id="xfmt"><option value="m3u8">HLS (.m3u8)</option><option value="ts">MPEG-TS (.ts)</option></select></label>
-  </div>
-  <label class="chk"><input type="checkbox" id="xshow"> Show password</label>
-  <label class="chk"><input type="checkbox" id="xrem" checked> Remember on this device</label>
-  <div id="xmsg"></div>
-  <div class="acts"><button type="button" id="xout" title="Remove the saved login from this device">Forget login</button><button value="x">Close</button><button type="button" id="xtest">Test connection</button><button type="button" class="pri" id="xgo">Connect</button></div>
- </form>
-</dialog>
+// IPTV Player: production server (Node 18+). Serves the player and a hardened stream proxy.
+// Env: PORT, ADMIN_PASSWORD (turns on /admin to manage member access codes), DATA_DIR (Render Disk mount path where members are saved), SESSION_SECRET, ACCESS_CODES (optional first import), ACCESS_PASSWORD (old single password, only used when there is no admin and no members), TRUST_PROXY=1 (Caddy/nginx) or render, RATE_LIMIT, MAX_STREAMS_PER_IP, ALLOW_INSECURE_TLS=1
+const http = require('http'), https = require('https'), fs = require('fs'), path = require('path');
+const dns = require('dns'), net = require('net'), crypto = require('crypto'), zlib = require('zlib');
 
-<dialog id="hdlg">
- <h3>Continue on another device</h3>
- <p class="dim" style="margin:0 0 .6rem">Scan this with your phone or TV, or open the link there. That device must be signed in with your access code. It keeps your place and works for 15 minutes.</p>
- <div id="hqr" style="width:min(240px,66vw);margin:.4rem auto"></div>
- <label class="fld">Link<input id="hlink" readonly></label>
- <div id="hmsg" role="status" style="min-height:1.2rem;font-size:.85rem;color:var(--err)"></div>
- <div class="acts"><button type="button" class="pri" id="hcopy">Copy link</button><button type="button" id="hclose">Close</button></div>
-</dialog>
-<dialog id="kdlg"><h3>Keyboard shortcuts</h3><dl class="keys"><dt>↑ ↓</dt><dd>Previous or next channel</dd><dt>← → or J L</dt><dd>Back or forward 10 seconds</dd><dt>Space</dt><dd>Play or pause</dd><dt>End</dt><dd>Jump back to live</dd><dt>F</dt><dd>Fullscreen</dd><dt>P</dt><dd>Picture-in-picture</dd><dt>M</dt><dd>Mute</dd><dt>Esc</dt><dd>Back to the content list</dd><dt>T</dt><dd>Hide or show the channel list</dd><dt>0</dt><dd>Start a movie or episode over</dd><dt>Enter / OK</dt><dd>Open the channel list. Arrows then move around it. Back or Esc returns to the video</dd><dt>?</dt><dd>Show this list</dd></dl><div class="acts"><button class="pri" onclick="this.closest('dialog').close()">Close</button></div></dialog>
+const PORT = +process.env.PORT || 8787;
+const PASS = process.env.ACCESS_PASSWORD || '';
+const TRUST_MODE = process.env.TRUST_PROXY || '';   // '1' = Caddy/nginx, 'render' = Render
+const TRUST = TRUST_MODE === '1';
+const RATE = +process.env.RATE_LIMIT || 900;            // proxy requests per minute per IP
+const MAX_CONC = +process.env.MAX_STREAMS_PER_IP || 8;  // simultaneous open streams per IP
+const INSECURE = process.env.ALLOW_INSECURE_TLS === '1';
+const MAX_PLAYLIST = 80 * 1024 * 1024;
+const UA = 'VLC/3.0.18 LibVLC/3.0.18';
+const agents = { 'http:': new http.Agent({ keepAlive: true, maxSockets: 200 }), 'https:': new https.Agent({ keepAlive: true, maxSockets: 200 }) };
+const px = u => '/proxy?u=' + encodeURIComponent(u);
 
-<script>
-(function(){
-const $=id=>document.getElementById(id);
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; " +
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src * data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self' blob:; " +
+  "frame-ancestors 'none'; base-uri 'none'";
+const SEC = { 'Content-Security-Policy': CSP, 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' };
 
-/* video libraries are fetched only when a stream needs them (the page used to wait for both before showing anything) */
-const LIBS={hls:'https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.17/hls.min.js',mpegts:'https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.js'},libP={};let modeTok=0;
-function ensureLib(k){
- if((k==='hls'&&window.Hls)||(k==='mpegts'&&window.mpegts))return Promise.resolve();
- return libP[k]||(libP[k]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=LIBS[k];s.onload=res;s.onerror=()=>{delete libP[k];rej(new Error('load '+k))};document.head.appendChild(s)}));
-}
-function warmLibs(){if(warmLibs.done)return;warmLibs.done=1;const f=()=>ensureLib('mpegts').catch(()=>{});window.requestIdleCallback?requestIdleCallback(f,{timeout:5000}):setTimeout(f,3000)}
-const px=u=>window.IPTV_PROXY?location.origin+'/proxy?u='+encodeURIComponent(u):u; /* absolute URL: mpegts.js fetches inside a Worker, which cannot resolve relative URLs */
-const v=$('v'),st=$('status'),list=$('list');
-let lastErr='',acct=null,m3u=[],stack=[],mode='',curTab='live',gridMode=false,loadId=0,sess=null,channels=[],view=[],cur=-1,hls=null,mp=null,cush=0,TX=new Set(),limit=300,favs=new Set();
-try{favs=new Set(JSON.parse(localStorage.getItem('iptv_favs')||'[]'))}catch(e){}
-
-function status(msg,kind){st.style.display=msg?'block':'none';st.textContent=msg||'';st.className=(/…$/.test(msg||'')?'busy':'')+(kind==='err'?' err'+(cur>-1?' rt':''):'');st.style.color=kind==='err'?'var(--err)':''}
-st.onclick=()=>{if(st.classList.contains('rt')&&cur>-1)playIndex(cur)};
-function saveFavs(){try{localStorage.setItem('iptv_favs',JSON.stringify([...favs]))}catch(e){}}
-
-/* ---------- Recently watched + resume (kept in this browser, so every device has its own) ---------- */
-const HK='iptv_hist_v1';
-const hkey=()=>acct?decodeURIComponent(acct.eu)+'@'+acct.base:'m3u';
-function hload(){try{return JSON.parse(localStorage.getItem(HK)||'{}')||{}}catch(e){return{}}}
-const hlist=()=>hload()[hkey()]||[];
-function hwrite(l){const all=hload();all[hkey()]=l;try{localStorage.setItem(HK,JSON.stringify(all))}catch(e){}}
-function hclear(){const all=hload();delete all[hkey()];try{localStorage.setItem(HK,JSON.stringify(all))}catch(e){}}
-const histGet=url=>hlist().find(x=>x.url===url)||null;
-function histSave(c,t,d,done){
- const prev=histGet(c.url);
- const sec=c.sec||(c.kind==='episode'?'series':c.kind==='vod'?'movies':'live');
- let liveN=0;
- const l=hlist().filter(x=>x.url!==c.url);
- l.unshift({name:c.name,logo:c.logo||'',group:c.group||'',kind:c.kind,sec,url:c.url,series:c.series||'',t:Math.floor(t||0),d:Math.floor(d||(prev&&prev.d)||0),done:!!done,ts:Date.now()});
- hwrite(l.filter(x=>x.kind!=='live'||++liveN<=20).slice(0,60));
-}
-function fmtT(s){s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')}
-function histFor(tab){
- return hlist().filter(x=>tab==='sports'?(x.sec==='live'&&isSport(x)):x.sec===tab).map(x=>({
-  name:x.series?x.series+' · '+x.name:x.name,logo:x.logo,group:x.group,kind:x.kind,sec:x.sec,url:x.url,series:x.series,pos:x.t,dur:x.d,done:x.done}));
-}
-const rtxt=c=>c.dur?(c.done?' · Watched':(c.pos>=15?' · Resume at '+fmtT(c.pos)+' of '+fmtT(c.dur):'')):'';
-
-/* ---------- M3U parsing ---------- */
-function parseM3U(text){
- const out=[],lines=text.split(/\r?\n/);let meta=null;
- for(let raw of lines){
-  const l=raw.trim();if(!l)continue;
-  if(l.startsWith('#EXTINF')){
-   meta={};
-   l.replace(/([\w-]+)="([^"]*)"/g,(m,k,val)=>{meta[k.toLowerCase()]=val;return m});
-   const i=l.lastIndexOf(',');
-   meta.name=(i>-1?l.slice(i+1).trim():'')||meta['tvg-name']||'Channel';
-  }else if(l[0]!=='#'){
-   const m=meta||{name:l.split('/').pop()};
-   out.push({name:m.name,url:l,logo:m['tvg-logo']||'',group:m['group-title']||'Other'});
-   meta=null;
+/* ---- block requests to private / internal addresses (SSRF protection) ---- */
+function isPrivate(ip) {
+  if (net.isIPv4(ip)) {
+    const [a, b] = ip.split('.').map(Number);
+    return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) || (a === 100 && b >= 64 && b <= 127) || a >= 224;
   }
- }
- return out;
+  const x = ip.toLowerCase();
+  if (x === '::1' || x === '::') return true;
+  if (x.startsWith('::ffff:')) { const v4 = x.slice(7); return net.isIPv4(v4) ? isPrivate(v4) : true; }
+  return /^f[cd]/.test(x) || /^fe[89ab]/.test(x);
+}
+// Checked at connection time, so DNS rebinding cannot swap in an internal address.
+function safeLookup(host, opts, cb) {
+  dns.lookup(host, { ...opts, all: true }, (err, addrs) => {
+    if (err) return cb(err);
+    const ok = addrs.filter(a => !isPrivate(a.address));
+    if (!ok.length) return cb(new Error('Blocked address'));
+    if (opts.all) return cb(null, ok);
+    cb(null, ok[0].address, ok[0].family);
+  });
+}
+function upstream(target, headers, signal, hops = 0) {
+  return new Promise((resolve, reject) => {
+    let u; try { u = new URL(target); } catch { return reject(new Error('Bad url')); }
+    if (!/^https?:$/.test(u.protocol)) return reject(new Error('Bad url'));
+    const host = u.hostname.replace(/^\[|\]$/g, '');
+    if (net.isIP(host) && isPrivate(host)) return reject(new Error('Blocked address'));
+    const lib = u.protocol === 'https:' ? https : http;
+    const req = lib.request(u, { method: 'GET', headers, lookup: safeLookup, timeout: 30000, agent: agents[u.protocol], rejectUnauthorized: !INSECURE }, res => {
+      if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location) {
+        res.resume();
+        if (hops >= 5) return reject(new Error('Too many redirects'));
+        return resolve(upstream(new URL(res.headers.location, u).href, headers, signal, hops + 1));
+      }
+      res.finalUrl = u.href; resolve(res);
+    });
+    req.on('timeout', () => req.destroy(new Error('Upstream timeout')));
+    req.on('error', reject);
+    if (signal.aborted) req.destroy();
+    else { const onAbort = () => req.destroy(); signal.addEventListener('abort', onAbort, { once: true }); req.on('close', () => signal.removeEventListener('abort', onAbort)); }
+    req.end();
+  });
 }
 
-/* ---------- Loading ---------- */
-function setChannels(arr,tab){
- channels=arr;cur=-1;limit=300;curTab=tab||curTab;
- gridMode=mode!=='recent'&&arr.length>0&&(arr[0].kind==='series'||(curTab==='movies'&&arr[0].kind==='vod'));
- if(!arr.length)$('empty').textContent='Nothing here yet in this section.';
- const gs=[...new Set(arr.map(c=>c.group))].sort();
- $('grp').innerHTML='<option value="">All groups</option><option value="__fav">★ Favorites</option>'+gs.map(g=>'<option>'+esc(g)+'</option>').join('');
- chips();$('whead').textContent='Pick a channel';$('wtext').textContent=arr.length+' channels ready. Choose one from the list.';$('wb').hidden=true;setView(document.body.classList.contains('watch'));
- render();renderCW();status('');warmLibs();setTimeout(()=>{if(!/^Resumed/.test(st.textContent))status('')},2500);
+/* ---- audio language switching for movies and episodes ----
+   ffmpeg/ffprobe read the file through a loopback URL, so every provider request still goes through upstream()
+   and its private-address checks. Video is copied, only the chosen audio track is converted to AAC. */
+const SRC = new Map();
+const SUBS = new Map();   // subtitle text collected while a file plays
+function loopUrl(target) {
+  const id = require('crypto').randomBytes(16).toString('hex'); SRC.set(id, target);
+  return { url: 'http://127.0.0.1:' + (PORT) + '/_src/' + id, free: () => SRC.delete(id) };
 }
-function renderCW(){const b=$('cw'),l=hlist().slice(0,8);b.hidden=!l.length||mode!=='';if(b.hidden)return;
-b.innerHTML='<h3>Continue watching</h3><div class="cwr">'+l.map((x,i)=>'<button data-h="'+i+'"><span class="lg" data-ini="'+esc((x.name.match(/[A-Za-z0-9]/)||['•'])[0].toUpperCase())+'"></span><span class="n">'+esc(x.series?x.series+' · '+x.name:x.name)+'<small>'+(x.kind==='live'?'Live channel':x.done?'Watched':x.d&&x.t>=15?'Resume at '+fmtT(x.t):'Movie or episode')+'</small>'+(x.d&&x.t>0&&!x.done?'<i class="pg"><b style="width:'+Math.min(100,Math.round(100*x.t/x.d))+'%"></b></i>':'')+'</span></button>').join('')+'</div>'}
-$('cw').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;const x=hlist()[+b.dataset.h];if(!x)return;playUrl(x.url,(x.series?x.series+' · ':'')+x.name,x.kind!=='live',{name:x.name,kind:x.kind,series:x.series,url:x.url,group:x.group,logo:x.logo})};
-$('kb').onclick=()=>$('kdlg').showModal();
-function setView(w){
- const b=document.body,was=b.classList.contains('watch');
- b.classList.toggle('watch',w);b.classList.toggle('browse',!w);
- $('welcome').hidden=w||!!(acct||m3u.length);
- (w?$('vwrap'):document.body).appendChild($('status'));
- if(w&&!was)history.pushState({w:1},'');
+async function serveSrc(req, res, target) {
+  if (!target) { res.writeHead(404); return res.end(); }
+  const ac = new AbortController(); res.on('close', () => ac.abort());
+  try {
+    const hd = { 'User-Agent': UA, Accept: '*/*' }; if (req.headers.range) hd.Range = req.headers.range;
+    const r = await upstream(target, hd, ac.signal), out = {};
+    for (const k of ['content-type', 'content-length', 'content-range', 'accept-ranges']) if (r.headers[k]) out[k] = r.headers[k];
+    res.writeHead(r.statusCode, out); r.on('error', () => res.end()); r.pipe(res);
+  } catch { res.writeHead(502); res.end(); }
 }
-function stopWatch(){
- savePos(true);modeTok++;clearInterval(cush);cush=0;teardown();sess=null;cur=-1;userPaused=false;
- list.querySelectorAll('li.on').forEach(l=>l.classList.remove('on'));list.querySelectorAll('.eq').forEach(e=>e.remove());
- $('title').textContent='Nothing playing';$('sub').textContent='Choose a channel to start';$('nlogo').innerHTML='';$('nlogo').dataset.ini='▶';$('live').hidden=true;
- document.title='MMN';status('');setView(false);renderCW();
+function audioRoute(u, res, target) {
+  const { spawn } = require('child_process'), src = loopUrl(target), probe = u.pathname === '/tracks';
+  const a = Math.min(31, Math.max(0, parseInt(u.searchParams.get('a'), 10) || 0)), ss = Math.max(0, +u.searchParams.get('t') || 0);
+  const sn = parseInt(u.searchParams.get('s'), 10), sid = String(u.searchParams.get('sid') || '').slice(0, 40);
+  const subOut = sn >= 0 && sn < 100 && sid ? ['-map', '0:s:' + sn + '?', '-c:s', 'webvtt', '-flush_packets', '1', '-f', 'webvtt', 'pipe:3'] : [];
+  const at = probe ? Math.max(0, +u.searchParams.get('at') || 0) : 0;   // ask where the keyframe before `at` is
+  const ff = at
+    ? spawn('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-read_intervals', at + '%+#1', '-show_entries', 'packet=pts_time', '-of', 'csv=p=0', src.url])
+    : probe
+    ? spawn('ffprobe', ['-v', 'error', '-show_entries', 'format=duration:stream=codec_type,codec_name:stream_tags=language,title', '-of', 'json', src.url])
+    : spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-ss', String(ss), '-i', src.url, '-map', '0:v:0', '-map', '0:a:' + a,
+      '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-ac', '2', '-movflags', 'frag_keyframe+empty_moov+default_base_moof', '-f', 'mp4', 'pipe:1', ...subOut], { stdio: ['pipe', 'pipe', 'pipe', 'pipe'] });
+  const kill = () => { try { ff.kill('SIGKILL'); } catch {} src.free(); };
+  const timer = probe && setTimeout(kill, 25000);
+  res.on('close', kill); ff.stderr.resume();
+  ff.on('error', () => { src.free(); if (!res.headersSent) fail(res, 501, 'ffmpeg is not installed'); });
+  if (!probe) {
+    if (subOut.length) {
+      SUBS.set(sid, '');
+      ff.stdio[3].on('data', d => { const t = SUBS.get(sid) || ''; if (t.length < 2e6) SUBS.set(sid, t + d); });
+      res.on('close', () => setTimeout(() => SUBS.delete(sid), 30000));
+    }
+    ff.stdout.once('data', d => { res.writeHead(200, { ...SEC, 'Content-Type': 'video/mp4', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' }); res.write(d); ff.stdout.pipe(res); });
+    ff.on('close', () => { src.free(); if (!res.headersSent) fail(res, 502, 'Could not read this file'); });
+    return;
+  }
+  let out = ''; ff.stdout.on('data', d => { out += d; });
+  ff.on('close', () => {
+    clearTimeout(timer); src.free();
+    if (at) { res.writeHead(200, { ...SEC, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ key: parseFloat(out) || 0 })); }
+    try {
+      const j = JSON.parse(out), tracks = (j.streams || []).filter(s => s.codec_type === 'audio').map(s => ({ lang: (s.tags || {}).language || '', title: (s.tags || {}).title || '' }));
+      const subs = (j.streams || []).filter(s => s.codec_type === 'subtitle').map((s, i) => ({ i, text: /^(subrip|srt|ass|ssa|mov_text|webvtt|text)$/.test(s.codec_name), lang: (s.tags || {}).language || '', title: (s.tags || {}).title || '' })).filter(s => s.text);
+      if (!tracks.length) throw 0;
+      res.writeHead(200, { ...SEC, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ duration: +(j.format || {}).duration || 0, tracks, subs }));
+    } catch { if (!res.headersSent) fail(res, 502, 'Could not read the audio tracks'); }
+  });
 }
-addEventListener('popstate',()=>{if(document.body.classList.contains('watch'))stopWatch()});
-$('vback').onclick=()=>{history.state&&history.state.w?history.back():stopWatch()};
 
-try{if(localStorage.getItem('mmn_thr')==='1')document.body.classList.add('theatre')}catch(e){}
-const setThr=on=>{document.body.classList.toggle('theatre',on);try{localStorage.setItem('mmn_thr',on?'1':'0')}catch(e){}};
-$('thr').onclick=()=>setThr(!document.body.classList.contains('theatre'));
-document.addEventListener('click',e=>document.querySelectorAll('details.mm[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.menu button'))d.open=false}));
-addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('details.mm[open]').forEach(d=>d.open=false)});
+/* ---- live MPEG-TS keep-alive ----
+   Some Xtream panels close a live .ts connection every ~30s. Instead of letting the browser see the
+   break (and freeze while it reconnects), reconnect to the provider here and keep feeding the SAME
+   response to the browser, cutting only on whole 188-byte TS packets so the stream stays valid. */
+const LIVE_TS = /\/live\/[^/]+\/[^/]+\/\d+\.ts$/i;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+async function pumpLive(res, first, target, hd, signal, tx) {
+  /* tx=true: pass the stream through ffmpeg, copying video and converting audio (AC-3/E-AC-3/MP2...) to AAC,
+     because browsers cannot decode Dolby audio. Used only when the player asks for it. */
+  let out = res, ff = null;
+  if (tx) {
+    const { spawn } = require('child_process');
+    ff = spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-fflags', '+genpts+discardcorrupt', '-probesize', '1000000', '-analyzeduration', '1500000',
+      '-i', 'pipe:0', '-map', '0:v:0?', '-map', '0:a:0?', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '128k', '-ac', '2',
+      '-f', 'mpegts', '-muxdelay', '0', '-flush_packets', '1', 'pipe:1'], { stdio: ['pipe', 'pipe', 'pipe'] });
+    out = ff.stdin;
+    ff.stdin.on('error', () => {});
+    ff.stderr.on('data', d => console.log('[ffmpeg] ' + String(d).trim().slice(0, 200)));
+    ff.stdout.on('data', c => { if (!res.write(c)) { ff.stdout.pause(); res.once('drain', () => ff.stdout.resume()); } });
+    ff.on('error', e => { console.log('[ffmpeg] cannot start: ' + e.message); res.end(); });
+    ff.on('close', () => { if (!res.writableEnded) res.end(); });
+    res.on('close', () => { try { ff.kill('SIGKILL'); } catch {} });
+  }
+  const host = (() => { try { return new URL(target).host; } catch { return '?'; } })();
+  const headers = { ...hd }; delete headers.Range;
+  let r = first, quick = 0, reconnects = 0, lastUrl = first.finalUrl, cachedOk = true, usedCached = false, lastMs = 0;
+  for (;;) {
+    const t0 = Date.now(); let got = 0, carry = Buffer.alloc(0), why = 'end';
+    await new Promise(resolve => {
+      r.on('data', c => {
+        got += c.length;
+        const buf = carry.length ? Buffer.concat([carry, c]) : c;
+        const n = buf.length - (buf.length % 188);
+        carry = buf.subarray(n);
+        if (n && !out.write(buf.subarray(0, n))) { r.pause(); out.once('drain', () => r.resume()); }
+      });
+      r.on('end', resolve);
+      r.on('error', e => { why = 'error: ' + e.message; resolve(); });
+      r.on('close', () => { if (why === 'end') why = 'close'; resolve(); });
+    });
+    if (signal.aborted || res.destroyed) return;
+    const secs = Math.round((Date.now() - t0) / 100) / 10;
+    console.log('[live] provider ended stream host=' + host + ' after ' + secs + 's, ' + got + ' bytes (' + why + '); last reconnect took ' + lastMs + 'ms; reconnect #' + (reconnects + 1));
+    if (got < 188 * 20 || secs < 3) { quick++; if (usedCached) cachedOk = false; } else quick = 0;
+    if (quick >= 4 || ++reconnects > 2000) break;
+    if (quick) await sleep(400 * quick);
+    if (signal.aborted || res.destroyed) return;
+    const tc = Date.now();
+    try {
+      usedCached = false;
+      if (cachedOk && lastUrl) {
+        try { r = await upstream(lastUrl, headers, signal); usedCached = true; if (r.statusCode !== 200) { r.resume(); usedCached = false; cachedOk = false; r = null; } }
+        catch { cachedOk = false; r = null; }
+      } else r = null;
+      if (!r) r = await upstream(target, headers, signal);
+      if (r.statusCode !== 200) { r.resume(); quick++; if (quick >= 4) break; r = emptyStream(); }
+      else lastUrl = r.finalUrl;
+    } catch (e) { quick++; if (quick >= 4) break; r = emptyStream(); }
+    lastMs = Date.now() - tc;
+  }
+  if (ff) ff.stdin.end(); else res.end();
+}
+function emptyStream() { const { Readable } = require('stream'); const s = new Readable({ read() {} }); s.push(null); return s; }
 
-$('xt').addEventListener('click',()=>{$('xshow').checked=false;$('xp').type='password'});
-$('xshow').onchange=()=>{$('xp').type=$('xshow').checked?'text':'password'};
-$('xtest').onclick=async()=>{
- let s=$('xs').value.trim(),u=$('xu').value.trim(),p=$('xp').value.trim();
- if(!s||!u||!p){xm('Enter the server URL, username and password.',1);return}
- if(!/^https?:\/\//i.test(s))s='http://'+s;
- s=s.replace(/\/(player_api|get|c|portal|panel_api)\.php.*$/i,'').replace(/\/c\/?$/,'').replace(/\/+$/,'');
- $('xtest').disabled=true;xm('Testing…');
- try{
-  const info=await getJson(s+'/player_api.php?username='+encodeURIComponent(u)+'&password='+encodeURIComponent(p)),ui=info&&info.user_info;
-  if(!ui||String(ui.auth)!=='1')throw new Error('Login failed. Check the username and password.');
-  const exp=ui.exp_date?new Date(ui.exp_date*1000).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):'no end date';
-  xm('This login works. Account '+(ui.status||'active')+', ends '+exp+', '+(ui.active_cons||0)+' of '+(ui.max_connections||'?')+' connections in use.');$('xmsg').style.color='var(--ok)';
- }catch(e){xm(e instanceof TypeError?'Could not reach the server. Check the address and that the provider is online.':e.message,1)}
- finally{$('xtest').disabled=false}
+function rewrite(text, base, sfx = '') {
+  return text.split(/\r?\n/).map(l => {
+    const t = l.trim();
+    if (!t) return l;
+    if (t[0] === '#') return l.replace(/URI="([^"]+)"/g, (m, u) => { try { return 'URI="' + px(new URL(u, base).href) + sfx + '"'; } catch { return m; } });
+    try { return px(new URL(t, base).href) + sfx; } catch { return l; }
+  }).join('\n');
+}
+
+/* ---- limits and auth ---- */
+const hits = new Map(), conc = new Map();
+setInterval(() => { const n = Date.now(); for (const [k, v] of hits) if (v.reset < n) hits.delete(k); }, 60000).unref();
+const clientIp = req => {
+  if (TRUST_MODE === 'render') {
+    const h = req.headers['true-client-ip'] || req.headers['cf-connecting-ip'];
+    if (h) return String(h).trim();
+    const f = (req.headers['x-forwarded-for'] || '').split(',')[0].trim();
+    if (f) return f;
+  }
+  if (TRUST) { const x = (req.headers['x-forwarded-for'] || '').split(',').map(s => s.trim()).filter(Boolean); if (x.length) return x[x.length - 1]; }
+  return req.socket.remoteAddress || '';
 };
+function authed(req) {
+  if (!PASS) return true;
+  const m = /^Basic (.+)$/.exec(req.headers.authorization || '');
+  if (!m) return false;
+  const given = Buffer.from(m[1], 'base64').toString().split(':').slice(1).join(':');
+  const a = crypto.createHash('sha256').update(given).digest(), b = crypto.createHash('sha256').update(PASS).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+const fail = (res, code, msg) => { if (!res.headersSent) res.writeHead(code, { ...SEC, 'Content-Type': 'text/plain' }); res.end(msg); };
 
-let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;$('inst').hidden=false});
-$('inst').onclick=async()=>{if(!dip)return;dip.prompt();try{await dip.userChoice}catch(x){}dip=null;$('inst').hidden=true};
-addEventListener('appinstalled',()=>{$('inst').hidden=true});
-/* remote-friendly navigation: inside the channel panel the arrows move focus; Enter on the video opens the panel; Back or Esc returns to the video */
-function spNext(from,dir){
- const els=[...document.querySelectorAll('.panel button:not(.fav):not([hidden]),.panel input,.panel select,.panel li[tabindex]')].filter(e=>e!==from&&e.offsetParent);
- const r=from.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,h=dir==='L'||dir==='R';let best=null,bs=1e9;
- for(const e of els){const b=e.getBoundingClientRect(),dx=b.left+b.width/2-cx,dy=b.top+b.height/2-cy;
-  if(h){if(Math.abs(dy)>Math.max(r.height,b.height)*.6||(dir==='L'?dx>-4:dx<4))continue}else if(dir==='U'?dy>-4:dy<4)continue;
-  const s=h?Math.abs(dx)+2*Math.abs(dy):Math.abs(dy)+2*Math.abs(dx);if(s<bs){bs=s;best=e}}
- return best}
-document.addEventListener('keydown',e=>{
- const a=document.activeElement;if(!a||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return;
- const k=e.key,dir={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[k];
- if((k==='Escape'||k==='GoBack'||k==='BrowserBack'||k==='XF86Back')&&document.body.classList.contains('watch')&&!document.fullscreenElement&&!document.querySelector('details.mm[open]')){e.preventDefault();$('vback').click();return}
- if(a.closest&&a.closest('.panel')){
-  if(k==='Escape'||k==='GoBack'||k==='BrowserBack'||k==='XF86Back'){e.preventDefault();e.stopImmediatePropagation();v.focus();return}
-  if(!dir||(a.tagName==='INPUT'&&(dir==='L'||dir==='R'))||(a.tagName==='SELECT'&&(dir==='U'||dir==='D')))return;
-  const n=spNext(a.closest('li[tabindex]')||a,dir);e.preventDefault();e.stopImmediatePropagation();
-  if(n)n.focus();else if(dir==='L')v.focus();
-  return}
- if(k==='Enter'&&(a===document.body||a===v||a===$('vwrap'))){e.preventDefault();e.stopImmediatePropagation();setThr(false);(list.querySelector('li.on')||list.querySelector('li[tabindex]')||$('q')).focus()}
-},true);
 
-function skel(){$('empty').style.display='none';list.className='';list.innerHTML=Array(9).fill('<li class="sk" aria-hidden="true"><span class="lg"></span><span class="n"><b></b><small></small></span><span></span></li>').join('')}
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function loadText(t){
- const ch=parseM3U(t);
- if(!ch.length){status('No channels found in that playlist.','err');return}
- acct=null;
- m3u=ch.map(c=>{const sec=classify(c);return{...c,sec,kind:sec==='live'?'live':'vod'}});
- showSection(m3u.some(c=>c.sec==='live')?'live':m3u[0].sec);
+/* ================= Member access codes, managed from /admin =================
+   Members are saved in DATA_DIR/members.json. Attach a Render Disk and set DATA_DIR to its mount path so they survive deploys.
+   ADMIN_PASSWORD turns the admin page on (/admin). ACCESS_CODES is optional and only used to import a first list. */
+const DATA_DIR = process.env.DATA_DIR || '';
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
+const DEFAULT_DEVICES = +process.env.DEFAULT_DEVICES || 3;
+const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString('hex');
+const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const normCode = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const hashCode = code => crypto.createHash('sha256').update(normCode(code)).digest();
+const fpOf = code => hashCode(code).toString('hex').slice(0, 16);
+const expOf = m => m.expires == null ? Infinity : m.expires;
+const newId = () => crypto.randomBytes(4).toString('hex');
+function genCode() { const b = crypto.randomBytes(12); let c = ''; for (const x of b) c += ALPHA[x % ALPHA.length]; return c.slice(0, 4) + '-' + c.slice(4, 8) + '-' + c.slice(8, 12); }
+function parseExpiry(x) {                       // 'YYYY-MM-DD' = through the end of that day, India time. Empty = never.
+  if (!x) return null;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(x)) return Date.parse(x + 'T23:59:59+05:30');
+  return Date.parse(x);
 }
-async function loadUrl(u){
- u=u.trim();if(!u)return;
- status('Loading…');
- try{
-  const r=await fetch(px(u));
-  if(!r.ok)throw new Error('HTTP '+r.status);
-  const ct=r.headers.get('content-type')||'';
-  if(/video|mp2t|mp4|octet/i.test(ct)&&!/mpegurl/i.test(ct))throw new Error('stream');
-  const t=await r.text();
-  if(t.includes('#EXTINF')&&!t.includes('#EXT-X-TARGETDURATION')&&!t.includes('#EXT-X-STREAM-INF'))return loadText(t);
- }catch(e){/* CORS or a raw stream: try playing it directly */}
- playUrl(u,u.split('/').pop()||'Stream');
-}
-
-/* ---------- Channel list ---------- */
-
-/* ---------- search that forgives spelling mistakes ---------- */
-function fzFold(s){
- s=String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
- s=s.replace(/ph/g,'f').replace(/ck/g,'k').replace(/q/g,'k').replace(/x/g,'ks').replace(/w/g,'v').replace(/kh/g,'k').replace(/gh/g,'g').replace(/bh/g,'b').replace(/dh/g,'d')
-  .replace(/sh/g,'s').replace(/ch/g,'c').replace(/th/g,'t').replace(/ee|ii|ea/g,'i').replace(/oo|uu|ou/g,'u').replace(/aa/g,'a');
- return s.replace(/([a-z])\1+/g,'$1');
-}
-function fzPrep(name){const lc=String(name).toLowerCase(),toks=fzFold(name).split(' ').filter(Boolean),comp=toks.join(''),sk=comp.replace(/[aeiou]/g,'');return{lc,toks,comp,sk:sk.length>=3?sk:''}}
-function lev(a,b,max){
- const n=a.length,m=b.length;if(Math.abs(n-m)>max)return max+1;
- let prev=new Array(m+1),cur=new Array(m+1);for(let j=0;j<=m;j++)prev[j]=j;
- for(let i=1;i<=n;i++){cur[0]=i;let rowMin=cur[0];for(let j=1;j<=m;j++){const c=a.charCodeAt(i-1)===b.charCodeAt(j-1)?0:1;cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+c);if(cur[j]<rowMin)rowMin=cur[j]}if(rowMin>max)return max+1;const t=prev;prev=cur;cur=t}
- return prev[m];
-}
-function fzTok(t,n){
- if(n.startsWith(t))return 60;
- if(t.length>=3&&n.includes(t))return 50;
- const allow=t.length>=8?2:t.length>=4?1:0;if(!allow||n.length<3||n.charCodeAt(0)!==t.charCodeAt(0))return 0;   /* a typo rarely changes the first letter; this skips most words cheaply */
- const d=Math.min(lev(t,n,allow),lev(t,n.slice(0,t.length+1),allow));
- return d<=allow?55-d*5:0;
-}
-function fzQuery(q){const lc=q.toLowerCase().trim(),toks=fzFold(q).split(' ').filter(Boolean),comp=toks.join(''),sk=comp.replace(/[aeiou]/g,'');return{lc,toks,comp,sk:sk.length>=3?sk:'',fuzzy:lc.length>=3}}
-function fzScore(c,q){
- const f=c._f||(c._f=fzPrep(c.name));
- if(f.lc.includes(q.lc))return(f.lc.startsWith(q.lc)||f.lc.includes(' '+q.lc))?100:92;
- if(!q.fuzzy)return 0;
- if(q.comp.length>=3&&f.comp.includes(q.comp))return 80;
- if(q.toks.length){let tot=0,ok=true;for(const t of q.toks){let best=0;for(const n of f.toks){const s=fzTok(t,n);if(s>best){best=s;if(best>=60)break}}if(!best){ok=false;break}tot+=best}if(ok)return Math.round(tot/q.toks.length)}
- if(q.sk.length>=3&&f.sk.includes(q.sk))return 35;
- return 0;
-}
-function render(){
- const qraw=$('q').value.trim(),g=$('grp').value;let fzNote='';
- const gs=mode==='gsearch',inG=c=>gs||!g||(g==='__fav'?favs.has(c.url):c.group===g);
- if(qraw){const qi=fzQuery(qraw),sc=[];for(let i=0;i<channels.length;i++){const c=channels[i];if(!inG(c))continue;const s=fzScore(c,qi);if(s>0)sc.push({c,i,s})}
-  sc.sort((a,b)=>b.s-a.s||a.i-b.i);view=sc;if(gs){const cn={live:0,movies:0,series:0};sc.forEach(x=>cn[secOf(x.c)]++);chipsG(cn,sc.length);if(gsec)view=sc.filter(x=>secOf(x.c)===gsec)}if(sc.length&&sc[0].s<80)fzNote=' (closest matches)'}
- else view=gs?[]:channels.map((c,i)=>({c,i})).filter(x=>inG(x.c));
- $('empty').style.display=channels.length?'none':'block';
- {const u=gridMode||curTab==='movies'||curTab==='series'?' titles':' channels',N=n=>n.toLocaleString();$('count').textContent=channels.length?(view.length===channels.length&&!fzNote?N(channels.length)+u:N(view.length)+' of '+N(channels.length)+fzNote):'';
- $('ctitle').textContent=mode==='recent'?'Recently watched':mode==='episodes'?'Episodes':(typeof TN!=='undefined'&&TN[curTab]||'Channels')+(g==='__fav'?' · Favorites':g?' · '+g:'');if(gs){$('count').textContent=N(view.length)+' results';$('ctitle').textContent='Results for “'+qraw+'”';$('empty').style.display=view.length?'none':'block';$('empty').textContent='No matches in any section.'}}
- let html=view.slice(0,limit).map(({c,i})=>{
-  const f=favs.has(c.url),ini=mark(c.name,c.group).ini;
-  const img=c.logo?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(c.logo)+'" onload="this.classList.add(\'ok\')" onerror="this.remove()">':'';
-  const fav='<button class="fav'+(f?' is':'')+'" data-f="'+i+'" aria-label="Favorite" aria-pressed="'+f+'">'+(f?'★':'☆')+'</button>';
-  if(gridMode)return '<li class="card'+(i===cur?' on':'')+'" tabindex="0" data-i="'+i+'"><span class="poster" style="--h:'+mark(c.name,c.group).h+'" data-ini="'+ini+'">'+img+fav+'</span><span class="n">'+esc(c.name)+'</span></li>';
-  return '<li tabindex="0" data-i="'+i+'"'+(i===cur?' class="on"':'')+'><span class="lg" style="--h:'+mark(c.name,c.group).h+'" data-ini="'+mark(c.name,c.group).ini+'">'+img+'</span><span class="n">'+esc(c.name)+'<small'+(gs?' class="path"':'')+'>'+(gs?SL[secOf(c)]+' › ':'')+esc(c.group)+esc(rtxt(c))+'</small></span><span class="act">'+(i===cur?'<i class="eq"><b></b><b></b><b></b></i>':'')+fav+'</span></li>'}).join('');
- list.className=gridMode?'grid':'';
- if(view.length>limit)html+='<li id="more" tabindex="0">Show more ('+(view.length-limit)+' left)</li>';
- list.innerHTML=html;
-}
-list.addEventListener('click',e=>{
- const f=e.target.closest('[data-f]');
- if(f){const c=channels[+f.dataset.f];favs.has(c.url)?favs.delete(c.url):favs.add(c.url);saveFavs();render();return}
- if(e.target.closest('#more')){limit+=300;render();return}
- const li=e.target.closest('li[data-i]');if(li)playIndex(+li.dataset.i);
+const clean = m => ({
+  id: m.id || newId(), name: String(m.name || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 60), code: String(m.code || '').toUpperCase().replace(/[^A-Z0-9-]/g, ''),
+  expires: m.expires == null || Number.isNaN(+m.expires) ? null : +m.expires, paused: !!m.paused,
+  devices: +m.devices > 0 ? Math.floor(+m.devices) : DEFAULT_DEVICES, screens: +m.screens > 0 ? Math.floor(+m.screens) : 1,
+  note: String(m.note || '').slice(0, 200), epoch: +m.epoch || 0, createdAt: +m.createdAt || Date.now(), lastSeenAt: +m.lastSeenAt || 0,
+  revoked: Array.isArray(m.revoked) ? m.revoked.filter(x => /^[a-f0-9]{16}$/.test(x)).slice(-100) : []
 });
-list.addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('li[data-i]');if(li)playIndex(+li.dataset.i)}});
-let gsaved=null,gsec='',gbusy=0,scope='all';try{scope=localStorage.getItem('mmn_scope')==='here'?'here':'all'}catch(e){}
-const SL={live:'Live TV',movies:'Movies',series:'Series'};
-const secOf=c=>c.sec||(c.kind==='live'?'live':c.kind==='series'?'series':'movies');
-function mark(name,group){const w=String(name).replace(/^[A-Z]{2,3}\s*[:|\-]\s*/,'').replace(/\b(U?HD|FHD|SD|4K|HEVC)\b/gi,'').match(/[\p{L}\p{N}]+/gu)||['•'];
- const num=w.find(x=>/^\d{1,3}$/.test(x));let h=0;for(const ch of String(group||name))h=(h*31+ch.codePointAt(0))%360;
- return {ini:(w[0][0]+(num&&num!==w[0]?num:w[1]?w[1][0]:'')).toUpperCase(),h}}
-function scopeUI(){[...$('scope').children].forEach(b=>b.classList.toggle('on',b.dataset.s===scope));$('q').placeholder=scope==='all'&&!$('scope').hidden?'Search all':'Search section'}
-function chipsG(cn,total){const mk=(k,l,n)=>'<button class="chip'+(gsec===k?' on':'')+'" data-s="'+k+'"><span>'+l+'</span><em>'+n.toLocaleString()+'</em></button>';
- $('chips').dataset.gs='1';$('chips').innerHTML=mk('','All results',total)+mk('live','Live TV',cn.live)+mk('movies','Movies',cn.movies)+mk('series','Series',cn.series)}
-function leaveGlobal(){const s=gsaved;gsaved=null;gsec='';if(mode!=='gsearch')return;mode='';
- if(s){setChannels(s.list,s.tab);[...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t===s.tab))}}
-async function globalSearch(my){
- if(mode!=='gsearch'){
-  let all;
-  if(acct){
-   const need=['live','movies','series'].filter(k=>!acct.cache[k]);
-   if(need.length)status('Searching all sections…');
-   const r=await Promise.allSettled(need.map(fetchSection)),bad=r.some(x=>x.status==='rejected');
-   if(my!==gbusy)return;
-   if(need.length)status(bad?'Some sections could not be loaded, so results may be incomplete.':'',bad?'err':'');
-   all=['live','movies','series'].flatMap(k=>acct.cache[k]||[]);
-  }else all=m3u;
-  if(my!==gbusy||$('q').value.trim().length<2)return;
-  gsaved={list:channels,tab:curTab};
-  [...$('tabs').children].forEach(b=>b.classList.remove('on'));
-  channels=all;cur=-1;gridMode=false;curTab='all';mode='gsearch';gsec='';
- }
- limit=300;render();
-}
-async function onSearch(){
- const my=++gbusy,q=$('q').value.trim();
- if(scope==='all'&&!$('scope').hidden&&q.length>=2&&(mode===''||mode==='gsearch')){await globalSearch(my);return}
- if(mode==='gsearch'){leaveGlobal();return}
- limit=300;render();
-}
-$('scope').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;scope=b.dataset.s;try{localStorage.setItem('mmn_scope',scope)}catch(x){}scopeUI();onSearch()};
-let t;$('q').oninput=()=>{clearTimeout(t);t=setTimeout(onSearch,220)};
-scopeUI();
-$('grp').onchange=()=>{limit=300;render();syncChips()};
-function chips(){$('chips').removeAttribute('data-gs');
- if(mode==='recent'){$('chips').innerHTML='<button class="chip" data-g="__clear">🗑 Clear history</button>';return}
- const ct={};channels.forEach(c=>ct[c.group]=(ct[c.group]||0)+1);
- const top=mode==='episodes'?Object.keys(ct).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})):Object.keys(ct).sort((a,b)=>ct[b]-ct[a]).slice(0,400);
- const mk=(v,l,n)=>'<button class="chip" data-g="'+esc(v)+'" title="'+esc(l)+'"><span>'+esc(l)+'</span>'+(n!=null?'<em>'+n.toLocaleString()+'</em>':'')+'</button>';
- $('chips').innerHTML=mk('','All',channels.length)+mk('__fav','★ Favorites')+(mode===''?mk('__recent','🕘 Recent'):'')+top.map(g=>mk(g,g,ct[g])).join('');
- syncChips();
-}
-function syncChips(){[...$('chips').children].forEach(b=>b.classList.toggle('on',b.dataset.g===$('grp').value))}
-$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;
- if(mode==='gsearch'){gsec=b.dataset.s||'';limit=300;render();return}
- if(b.dataset.g==='__recent'){showRecent();return}
- if(b.dataset.g==='__clear'){if(confirm('Clear recently watched on this device?')){hclear();$('back').click()}return}
-$('grp').value=b.dataset.g;limit=300;render();syncChips()};
-$('welcome').onclick=e=>{const b=e.target.closest('[data-do]');if(b)$(b.dataset.do).click()};
-
-/* ---------- Playback ---------- */
-function teardown(){
- if(hls){hls.destroy();hls=null}
- if(mp){try{mp.destroy()}catch(e){}mp=null}
- v.onerror=null;v.removeAttribute('src');v.load();
-}
-function guess(u){
- const p=u.split('?')[0].toLowerCase();
- if(/\/live\/[^/]+\/[^/]+\/\d+\.(m3u8|ts)$/.test(p))return /\.m3u8$/.test(p)?['tsalt','hls','native']:['ts','hlsalt'];
- if(/\.m3u8?$/.test(p)||/m3u8/.test(u.toLowerCase()))return['hls','native','ts'];
- if(/\.flv$/.test(p))return['flv','direct'];
- if(/\.(mp4|m4v|webm|ogv|ogg|mov|mkv|avi|wmv|mpg|mp3|aac|m4a)$/.test(p))return['direct'];
- if(/\.(ts|mts|m2ts)$/.test(p))return['ts','direct'];
- return['ts','hls','direct']; /* extension-less URLs (Xtream style) are usually MPEG-TS or HLS */
-}
-function playIndex(i){
- const c=channels[i];
- if(c.kind==='series'){openSeries(c);return}
- cur=i;
- list.querySelectorAll('li.on').forEach(l=>l.classList.remove('on'));
- list.querySelectorAll('.eq').forEach(e=>e.remove());
- const el=list.querySelector('li[data-i="'+i+'"]');
- if(el){el.classList.add('on');const a=el.querySelector('.act');if(a)a.insertAdjacentHTML('afterbegin','<i class="eq"><b></b><b></b><b></b></i>')}
- playUrl(c.url,c.name,c.kind==='vod'||c.kind==='episode',c);
- $('sub').textContent=mode==='episodes'?c.group:SL[secOf(c)]+' › '+c.group;
- const n=$('nlogo');n.dataset.ini=mark(c.name,c.group).ini;n.style.setProperty('--h',mark(c.name,c.group).h);
- n.innerHTML=c.logo?'<img referrerpolicy="no-referrer" alt="" src="'+esc(c.logo)+'" onload="this.classList.add(\'ok\')" onerror="this.remove()">':'';
-}
-function playUrl(url,name,vod,meta){
- savePos(true);
- $('title').textContent=name;$('sub').textContent='Direct stream';$('nlogo').innerHTML='';$('nlogo').dataset.ini='▶';$('live').hidden=true;setView(true);document.title=name+' · MMN';
- const modes=guess(url);if(TX.has(url)&&!modes.includes('tstx'))modes.unshift('tstx');
- lastErr='';clearInterval(cush);cush=0;v.classList.remove('islive');audReset();sess={orig:url,modes,k:0,started:false,fails:0,lastTs:Date.now(),lastT:-1,vod:!!vod,meta:meta||null,resumeAt:0,resumed:false,logged:false,guard:0};
- if(meta&&vod){const h=histGet(url);if(h&&!h.done&&h.t>=15&&h.d-h.t>=30)sess.resumeAt=h.t;if(meta.pos>=5)sess.resumeAt=meta.pos}
- tryMode(url,modes,0);
-}
-async function diagnose(orig){
- try{
-  const r=await fetch('/diag?u='+encodeURIComponent(orig));
-  const t=await r.text();
-  if(r.status===401)return 'Your access has ended or was removed. Reload the page and enter a valid access code.';
-  if(r.status===429)return t.includes('another device')?'This access code is already being used on another device. Stop it there first, or ask the owner for your own code.':'Too many requests. Wait a moment and try again.';
-  if(!r.ok)return 'Our server could not reach the provider: '+t.replace(/^Proxy error:\s*/,'').slice(0,160)+'. The provider may be offline, or may block this server.';
-  const d=JSON.parse(t),tech=' [HTTP '+d.status+' · '+(d.type||'no type')+' · '+d.kind+' · '+d.host+']';
-  if(d.status===401||d.status===403)return 'The provider refused the connection. Common causes: expired account, another device already using its only connection, or the provider blocking data-center servers like this host.'+tech;
-  if(d.status===404)return 'The provider says this channel was not found. Try another channel or the other stream format.'+tech;
-  if(d.status>=400)return 'The provider answered with an error. The channel may be offline or the account blocked.'+tech+(d.snippet?' '+d.snippet.replace(/\s+/g,' ').slice(0,100):'');
-  if(d.kind==='HTML/XML page')return 'The provider sent a web page instead of video, which usually means a login problem, a connection limit, or an IP block.'+tech+' '+d.snippet.replace(/\s+/g,' ').slice(0,100);
-  if(d.kind==='empty')return 'The provider accepted the connection but sent no video. The channel may be offline.'+tech;
-  return 'The provider is sending valid data, but the browser could not play it'+(lastErr?' ('+lastErr+')':'')+'. It most likely uses a video or audio format browsers cannot decode (such as H.265/HEVC or AC3).'+tech;
- }catch(e){return 'Could not check the stream: '+e.message}
-}
- function aheadOf(){const t=v.currentTime;try{const b=v.buffered;for(let i=0;i<b.length;i++)if(b.start(i)<=t+0.15&&b.end(i)>=t)return b.end(i)-t}catch(e){}return 0}
-function cushion(tgt){ /* live TS: wait until a few seconds are buffered so short hiccups are not visible */
-if(cush||!mp||!sess||sess.vod)return;
-const t0=Date.now();v.pause();status('Buffering…');
-cush=setInterval(()=>{
- if(aheadOf()>=tgt||Date.now()-t0>10000||!mp||!sess){clearInterval(cush);cush=0;if(sess)sess.lastTs=Date.now();v.play().catch(()=>{})}},250)}
-/* some providers restart the stream with a tiny hole in the timeline; the browser then sits at the hole. Jump over it. */
-let gapStuck=0,gapLastT=-1;
-setInterval(()=>{
-if(!mp||!sess||sess.vod||v.paused||v.seeking||cush){gapStuck=0;return}
-const t=v.currentTime;
-if(Math.abs(t-gapLastT)<0.01)gapStuck+=250;else{gapStuck=0;gapLastT=t}
-if(gapStuck>=600){try{const b=v.buffered;for(let i=0;i<b.length;i++)if(b.start(i)>t&&b.start(i)-t<5){dlog('skipped a '+(b.start(i)-t).toFixed(2)+'s gap');v.currentTime=b.start(i)+0.05;gapStuck=0;break}}catch(e){}}
-},250);
-
-/* ---------- live TV: pause, replay and "back to live" ---------- */
-const MEM=navigator.deviceMemory||4;                                   /* GB of memory (Chrome reports it; others get 4) */
-const TS_BACK=MEM>=8?180:MEM>=4?120:75;                                /* seconds of video kept behind the live picture */
-const TS_BUDGET=(MEM>=8?260:MEM>=4?150:80)*1048576;                    /* bytes the live buffer may use */
-const LIVE_NEAR=15;                                                    /* within this many seconds of the newest video counts as "live" */
-let tsRate=0,userPaused=false,scrubbing=false,toastT=0;
-const isLiveNow=()=>!!(sess&&!sess.vod&&sess.started&&(mp||hls));
-function bufInfo(){const b=v.buffered;if(!b||!b.length)return null;return{start:b.start(0),end:b.end(b.length-1),t:v.currentTime}}
-function behind(){const i=bufInfo();return i?Math.max(0,i.end-i.t):0}
-function pauseLimit(){if(window.__TS_PAUSE_LIMIT)return window.__TS_PAUSE_LIMIT;return Math.max(20,Math.min(600,Math.round(TS_BUDGET/Math.max(tsRate,150000)-TS_BACK)))}
-function gtoast(t,ms){const e=$('gtoast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{e.hidden=true},ms||1400)}
-function fmtS(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
-function seekBy(d){
- if(!sess||!sess.started)return;const i=bufInfo();if(!i)return;
- if(isLiveNow()){
-  if(d>0&&i.t+d>=i.end-4){goLive();return}
-  const tg=i.t+d;if(tg<i.start){v.currentTime=i.start+.2;gtoast('Only '+fmtS(i.t-i.start)+' of replay available');return}
-  v.currentTime=Math.max(i.start+.2,tg);gtoast((d<0?'↺ ':'')+Math.abs(d)+'s'+(d>0?' ↻':''));
- }else{const dur=isFinite(v.duration)?v.duration:i.end;v.currentTime=Math.max(0,Math.min(dur-1,i.t+d));gtoast((d<0?'↺ ':'')+Math.abs(d)+'s'+(d>0?' ↻':''))}
- if(v.paused&&!cush)v.play().catch(()=>{});
-}
-function goLive(){const i=bufInfo();if(!i)return;v.currentTime=Math.max(i.start,i.end-8);if(v.paused)v.play().catch(()=>{});gtoast('Back to live')}
-$('rw').onclick=()=>seekBy(-10);$('rw30').onclick=()=>seekBy(-30);$('ff').onclick=()=>seekBy(10);$('golive').onclick=goLive;$('live').onclick=()=>{if($('live').classList.contains('late'))goLive()};
-v.addEventListener('pause',()=>{userPaused=!cush&&!v.ended&&!!sess&&sess.started;$('vwrap').classList.add('paused')});
-v.addEventListener('play',()=>{userPaused=false;$('vwrap').classList.remove('paused');if(sess)sess.lastTs=Date.now()});   /* a long pause must not look like a stalled stream */
-const tsr=$('tsr');
-tsr.addEventListener('pointerdown',()=>{scrubbing=true});addEventListener('pointerup',()=>{scrubbing=false});
-tsr.addEventListener('input',()=>{const i=bufInfo();if(!i)return;v.currentTime=i.start+(i.end-i.start)*(+tsr.value)/1000});
-setInterval(()=>{
- const live=isLiveNow(),playing=!!(sess&&sess.started);
- document.body.classList.toggle('pl',playing);document.body.classList.toggle('lv',live);
- const i=live?bufInfo():null,bh=i?i.end-i.t:0;
- const bar=$('tsbar'),span=i?i.end-i.start:0;
- bar.hidden=!(live&&span>12);
- if(!bar.hidden){if(!scrubbing)tsr.value=Math.round(1000*(i.t-i.start)/span);$('tsl').textContent=bh>LIVE_NEAR?'-'+fmtS(bh):'LIVE'}
- const lv=$('live');
- if(live){lv.hidden=false;const late=bh>LIVE_NEAR;lv.classList.toggle('late',late);lv.textContent=late?'⏸ Behind live '+fmtS(bh)+' · tap to go live':'● Live';$('golive').classList.toggle('on',!late)}
- if(live&&v.paused&&userPaused&&!cush&&bh>pauseLimit()){v.play().catch(()=>{});gtoast('Live pause limit reached. Playing again.',2600)}
-},500);
-
-/* ---------- continue on another device ---------- */
-const HT=(location.pathname.match(/^\/h\/([A-Za-z0-9_-]{6,40})$/)||[])[1]||'';
-let handDone=false;
-function ensureQr(){return window.qrSvg?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='/qr.js';s.onload=res;s.onerror=()=>rej(new Error('qr'));document.head.appendChild(s)})}
-function handoffBody(){
- if(!sess||!sess.orig)return null;
- const m=/\/(live|movie|series)\/[^/]+\/[^/]+\/([^/.?]+)\.([A-Za-z0-9]+)(?:\?.*)?$/.exec(sess.orig);if(!m)return null;
- const meta=sess.meta||{};
- return{kind:m[1]==='live'?'live':m[1]==='movie'?'movie':'episode',id:m[2],ext:m[3].toLowerCase(),name:meta.name||'',series:meta.series||'',pos:sess.vod?Math.floor(v.currentTime):0};
-}
-$('hand').onclick=async()=>{
- const body=handoffBody();
- if(!body||!window.IPTV_PROXY){gtoast('Continue on another device works with Xtream logins',2600);return}
- $('hmsg').textContent='';$('hqr').textContent='';$('hlink').value='';
- try{$('hdlg').showModal()}catch(e){}
- try{
-  const r=await fetch('/me/api/handoff',{method:'POST',headers:{'Content-Type':'application/json','X-Me':'1'},body:JSON.stringify(body)});const j=await r.json();
-  if(r.status===401){location.href='/gate?next=/app';return}
-  if(!r.ok)throw new Error(j.error||'Could not make the link');
-  const url=location.origin+j.path;$('hlink').value=url;await ensureQr();$('hqr').innerHTML=window.qrSvg(url,{label:'QR code to continue on another device'});
- }catch(e){$('hmsg').textContent=e.message||'Could not make the link'}
-};
-$('hclose').onclick=()=>$('hdlg').close();
-$('hcopy').onclick=async()=>{const t=$('hlink').value;if(!t)return;try{await navigator.clipboard.writeText(t);$('hmsg').style.color='var(--ok)';$('hmsg').textContent='Link copied'}catch(e){$('hlink').select();$('hmsg').textContent='Press Ctrl+C to copy'}};
-async function runHandoff(){
- if(!HT||handDone||!acct)return;handDone=true;
- try{
-  const r=await fetch('/me/api/handoff/'+HT,{headers:{'X-Me':'1'},cache:'no-store'}),j=await r.json();
-  if(!r.ok){status(j.error||'This link no longer works.');setTimeout(()=>status(''),7000);history.replaceState(null,'','/app');return}
-  const seg=j.kind==='live'?'live':j.kind==='movie'?'movie':'series';
-  const url=acct.base+'/'+seg+'/'+acct.eu+'/'+acct.ep+'/'+j.id+'.'+j.ext;
-  const meta={name:j.name||('Title '+j.id),kind:j.kind==='live'?'live':j.kind==='movie'?'vod':'episode',series:j.series||'',url,group:'',pos:j.pos||0};
-  history.replaceState(null,'','/app');
-  playUrl(url,(j.series?j.series+' · ':'')+meta.name,j.kind!=='live',meta);
- }catch(e){status('Could not open the link.');setTimeout(()=>status(''),5000)}
-}
-if(HT){let s=null;try{s=JSON.parse(localStorage.getItem('iptv_xt')||'null')}catch(e){}
- if(!s||!s.s){status('To continue, sign in to your IPTV account on this device.');try{$('xdlg').showModal()}catch(e){}}}
-
-/* ---------- touch gestures (phones and tablets) ---------- */
-(function(){
- if(!(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window))return;
- const w=$('vwrap');let st=null,last={t:0,x:0,y:0},hold=0,rate0=1;
- const inFs=()=>!!(document.fullscreenElement||document.webkitFullscreenElement)||!!window.__GEST_FS;
- const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
- w.addEventListener('pointerdown',e=>{
-  if(e.pointerType!=='touch'||!sess||!sess.started||e.target.closest('#tsbar,#live,.ctl'))return;
-  const r=w.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
-  if(y>r.height-64||y<40){st=null;return}                                        /* leave the browser's own control bar alone */
-  st={id:e.pointerId,x0:e.clientX,y0:e.clientY,t0:Date.now(),W:r.width,H:r.height,x,mode:'',dx:0,dy:0,vol0:v.volume};
-  clearTimeout(hold);if(sess.vod)hold=setTimeout(()=>{if(st&&!st.mode){rate0=v.playbackRate;v.playbackRate=2;st.mode='speed';gtoast('2× speed',900)}},500);
- },{passive:true});
- w.addEventListener('pointermove',e=>{
-  if(!st||e.pointerId!==st.id)return;
-  const dx=e.clientX-st.x0,dy=e.clientY-st.y0;st.dx=dx;st.dy=dy;
-  if(!st.mode){
-   if(Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.5){st.mode='h';clearTimeout(hold)}
-   else if(inFs()&&Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)*1.5){st.mode='v';clearTimeout(hold)}
+function parseCodes(raw) {                      // optional first import from ACCESS_CODES: name:code:expiry[:devices[:screens]] (use | to give a time)
+  const list = [];
+  for (const part of String(raw || '').split(/[\n;,]+/)) {
+    const t = part.trim(); if (!t) continue;
+    const [name, code, exp, dev, scr] = t.split(t.includes('|') ? '|' : ':').map(x => x.trim());
+    const expires = parseExpiry(exp);
+    if (!name || normCode(code).length < 8 || Number.isNaN(expires)) { console.log('[access] skipped an ACCESS_CODES entry that could not be read'); continue; }
+    list.push(clean({ name, code, expires, devices: dev, screens: scr }));
   }
-  if(st.mode==='h'&&sess.vod){const d=Math.round(dx/st.W*120);gtoast((d>=0?'+':'-')+fmtS(Math.abs(d)),500)}
-  if(st.mode==='v'){v.muted=false;v.volume=clamp(st.vol0-dy/st.H*1.3,0,1);gtoast('Volume '+Math.round(v.volume*100)+'%',500)}
- },{passive:true});
- const end=e=>{
-  if(!st||e.pointerId!==st.id)return;clearTimeout(hold);const s=st;st=null;
-  if(e.type==='pointercancel'){if(s.mode==='speed')v.playbackRate=rate0;return}
-  if(s.mode==='speed'){v.playbackRate=rate0;return}
-  if(s.mode==='h'){
-   if(sess.vod){const d=Math.round(s.dx/s.W*120);if(Math.abs(d)>=3)seekBy(d)}
-   else if(Math.abs(s.dx)>=90&&Math.abs(s.dy)<80){step(s.dx<0?1:-1);setTimeout(()=>gtoast($('title').textContent,1400),150)}
-   return;
+  return list;
+}
+
+let STORE = { members: [], usage: {}, daily: {}, hourly: {}, titles: {}, peak: {} };
+const storeInfo = { persistent: false, mounted: false, dir: DATA_DIR, error: '' };
+const STORE_FILE = DATA_DIR ? path.join(DATA_DIR, 'members.json') : '';
+let BYFP = new Map(), HASHES = [], usageDirty = false;
+const DEVICES = new Map();   // fp -> Map(deviceId -> lastSeen)
+const STREAMS = new Map();   // fp -> Map(deviceId -> open stream count)
+const OPEN = new Map();      // fp -> Set(open response objects), so a stream can be cut when access ends
+const tries = new Map(), atries = new Map();   // wrong-password attempts per IP
+function rebuild() {
+  BYFP = new Map(); HASHES = [];
+  for (const m of STORE.members) { m.fp = fpOf(m.code); BYFP.set(m.fp, m); HASHES.push({ hash: hashCode(m.code), m }); }
+}
+function saveStore() {
+  if (!storeInfo.persistent) return false;
+  try {
+    const cut = istDay(Date.now() - 120 * 86400000);
+    for (const id of Object.keys(STORE.usage)) { for (const d of Object.keys(STORE.usage[id])) if (d < cut) delete STORE.usage[id][d]; }
+    const cutD = istDay(Date.now() - 120 * 86400000), cutT = istDay(Date.now() - 45 * 86400000);
+    for (const k of ['daily', 'hourly', 'peak']) for (const d of Object.keys(STORE[k])) if (d < cutD) delete STORE[k][d];
+    for (const d of Object.keys(STORE.titles)) {
+      if (d < cutT) { delete STORE.titles[d]; continue; }
+      const ks = Object.keys(STORE.titles[d]);
+      if (ks.length > 400) { ks.sort((a, b) => STORE.titles[d][b][1] - STORE.titles[d][a][1]); for (const k of ks.slice(300)) delete STORE.titles[d][k]; }
+    }
+    const data = { version: 1, members: STORE.members.map(m => clean(m)), usage: STORE.usage, daily: STORE.daily, hourly: STORE.hourly, titles: STORE.titles, peak: STORE.peak };
+    fs.writeFileSync(STORE_FILE + '.tmp', JSON.stringify(data)); fs.renameSync(STORE_FILE + '.tmp', STORE_FILE);
+    usageDirty = false; storeInfo.error = ''; return true;
+  } catch (e) { storeInfo.error = e.message; console.log('[admin] could not save members: ' + e.message); return false; }
+}
+function loadStore() {
+  if (DATA_DIR) {
+    try {
+      fs.mkdirSync(DATA_DIR, { recursive: true }); fs.accessSync(DATA_DIR, fs.constants.W_OK);
+      storeInfo.persistent = true;
+      try { storeInfo.mounted = fs.statSync(DATA_DIR).dev !== fs.statSync('/').dev; } catch {}
+      if (fs.existsSync(STORE_FILE)) {
+        const j = JSON.parse(fs.readFileSync(STORE_FILE, 'utf8'));
+        STORE = { members: (j.members || []).map(clean).filter(m => m.name && normCode(m.code).length >= 8), usage: j.usage || {}, daily: j.daily || null, hourly: j.hourly || {}, titles: j.titles || {}, peak: j.peak || {} };
+        if (!STORE.daily) { STORE.daily = {}; for (const u of Object.values(STORE.usage)) for (const [d, v] of Object.entries(u)) STORE.daily[d] = (STORE.daily[d] || 0) + v; }   // history from before Insights existed
+        rebuild(); return;
+      }
+    } catch (e) { storeInfo.persistent = false; storeInfo.error = e.message; console.log('[admin] cannot use DATA_DIR (' + DATA_DIR + '): ' + e.message); }
   }
-  if(s.mode==='v')return;
-  if(Date.now()-s.t0<300&&Math.abs(s.dx)<10&&Math.abs(s.dy)<10){                  /* a tap: two quick taps = skip or play/pause */
-   const now=Date.now();
-   if(now-last.t<320&&Math.abs(e.clientX-last.x)<70){
-    last.t=0;const f=s.x/s.W,t0=v.currentTime,p0=v.paused;
-    setTimeout(()=>{if(Math.abs(v.currentTime-t0)>4||v.paused!==p0)return;      /* Chrome's own double-tap already did it: do not do it twice */
-     if(f<.33)seekBy(-10);else if(f>.67)seekBy(10);else{v.paused?v.play().catch(()=>{}):v.pause()}},130);
-   }else last={t:now,x:e.clientX,y:e.clientY};
+  STORE = { members: parseCodes(process.env.ACCESS_CODES), usage: {}, daily: {}, hourly: {}, titles: {}, peak: {} };
+  rebuild(); if (storeInfo.persistent && STORE.members.length) saveStore();
+}
+const istDay = (t = Date.now()) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+const r2 = x => Math.round(x * 100) / 100;
+const istHour = (t = Date.now()) => new Date(t + 19800000).getUTCHours();
+const METERS = new Set(), VIEWS = new Map();
+function account(m, mb, meta) {
+  if (!(mb > 0)) return;
+  const now = Date.now(), d = istDay(now), h = istHour(now);
+  const u = STORE.usage[m.id] || (STORE.usage[m.id] = {}); u[d] = r2((u[d] || 0) + mb);
+  STORE.daily[d] = r2((STORE.daily[d] || 0) + mb);
+  const H = STORE.hourly[d] || (STORE.hourly[d] = new Array(24).fill(0)); H[h] = r2(H[h] + mb);
+  if (meta && meta.n) { const T = STORE.titles[d] || (STORE.titles[d] = {}), key = meta.k + '|' + meta.n, e = T[key] || (T[key] = [0, 0]); e[1] = r2(e[1] + mb); }
+  usageDirty = true;
+}
+function trackView(w, meta) {          // one "view" = one device starting a title; the same title again within 30 minutes is the same view
+  const key = w.entry.fp + '|' + w.device + '|' + meta.k + '|' + meta.n, now = Date.now(), last = VIEWS.get(key);
+  VIEWS.set(key, now); if (last && now - last < 30 * 60000) return;
+  const T = STORE.titles[istDay(now)] || (STORE.titles[istDay(now)] = {}), k2 = meta.k + '|' + meta.n, e = T[k2] || (T[k2] = [0, 0]); e[0]++; usageDirty = true;
+}
+setInterval(() => { for (const f of METERS) f(); }, (+process.env.METER_SECONDS || 15) * 1000).unref();
+setInterval(() => { const cut = Date.now() - 3600000; for (const [k, t] of VIEWS) if (t < cut) VIEWS.delete(k); }, 600000).unref();
+function usageOf(m) {
+  const u = STORE.usage[m.id] || {}, today = istDay(), mon = today.slice(0, 7); let t = 0, mo = 0, tot = 0;
+  for (const [d, v] of Object.entries(u)) { tot += v; if (d === today) t += v; if (d.startsWith(mon)) mo += v; }
+  return { today: Math.round(t), month: Math.round(mo), total: Math.round(tot) };
+}
+const gateOn = () => !!ADMIN_PASSWORD || STORE.members.length > 0;
+const dateStr = ms => ms === Infinity || ms == null ? 'never' : new Date(ms).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' });
+function killMember(fp) { const set = OPEN.get(fp); if (set) for (const r of [...set]) { try { r.destroy(); } catch {} } }
+setInterval(() => {            // cut running streams when access ends (expiry, pause, removal)
+  for (const fp of OPEN.keys()) { const m = BYFP.get(fp); if (!m || m.paused || Date.now() > expOf(m)) killMember(fp); }
+  if (usageDirty) saveStore();
+}, 20000).unref();
+process.on('SIGTERM', () => { try { for (const f of METERS) f(); saveStore(); } catch {} process.exit(0); });
+
+const sign = obj => { const body = Buffer.from(JSON.stringify(obj)).toString('base64url'); return body + '.' + crypto.createHmac('sha256', SECRET).update(body).digest('base64url'); };
+function verify(tok) {
+  const i = (tok || '').lastIndexOf('.'); if (i < 1) return null;
+  const body = tok.slice(0, i), mac = tok.slice(i + 1), exp = crypto.createHmac('sha256', SECRET).update(body).digest('base64url');
+  if (mac.length !== exp.length || !crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(exp))) return null;
+  try { return JSON.parse(Buffer.from(body, 'base64url').toString()); } catch { return null; }
+}
+const cookieOf = (req, name) => { for (const p of (req.headers.cookie || '').split(';')) { const i = p.indexOf('='); if (i > 0 && p.slice(0, i).trim() === name) return decodeURIComponent(p.slice(i + 1).trim()); } return ''; };
+const isHttps = req => req.headers['x-forwarded-proto'] === 'https' || !!req.socket.encrypted;
+const setCookie = (req, name, val, maxAgeSec, p = '/', strict = false) => name + '=' + encodeURIComponent(val) + '; Path=' + p + '; HttpOnly; SameSite=' + (strict ? 'Strict' : 'Lax') + '; Max-Age=' + maxAgeSec + (isHttps(req) ? '; Secure' : '');
+const DEVMETA = new Map();   // deviceId -> { label, first }
+function deviceLabel(ua) {
+  ua = String(ua || '');
+  const os = /Windows/i.test(ua) ? 'Windows' : /Android/i.test(ua) ? 'Android' : /iPhone|iPad|iPod/i.test(ua) ? 'iPhone or iPad' : /CrOS/i.test(ua) ? 'Chromebook' : /Mac OS X|Macintosh/i.test(ua) ? 'Mac' : /Linux|X11/i.test(ua) ? 'Linux' : '';
+  const tv = /SmartTV|SMART-TV|Tizen|Web0S|WebOS|HbbTV|BRAVIA|AFTT|Android TV|GoogleTV|CrKey|AppleTV/i.test(ua);
+  const br = /Edg\//i.test(ua) ? 'Edge' : /OPR\/|Opera/i.test(ua) ? 'Opera' : /Firefox\//i.test(ua) ? 'Firefox' : /SamsungBrowser/i.test(ua) ? 'Samsung Internet' : /Chrome\//i.test(ua) ? 'Chrome' : /Safari\//i.test(ua) ? 'Safari' : 'Browser';
+  return tv ? 'TV browser' + (os ? ' (' + os + ')' : '') : br + (os ? ' on ' + os : '');
+}
+function noteDevice(req, id) { if (!DEVMETA.has(id)) DEVMETA.set(id, { label: deviceLabel(req.headers['user-agent']), first: Date.now() }); }
+function killDevice(fp, dev) { const set = OPEN.get(fp); if (set) for (const r of [...set]) if (r._dev === dev) { try { r.destroy(); } catch {} } }
+const SAFE_NEXT = /^\/(app|me(\?pair=[A-Z2-9]{6})?|h\/[A-Za-z0-9_-]{6,40})$/;
+const safeNext = p => SAFE_NEXT.test(String(p || '')) ? String(p) : '';
+const gateUrl = (path, err) => '/gate?' + (err && err !== 'login' ? 'why=' + err + '&' : '') + 'next=' + encodeURIComponent(safeNext(path) || '/app');
+function startSession(req, found) {      // gives this browser (or a paired TV) a device slot and a session cookie
+  let devs = DEVICES.get(found.fp); if (!devs) DEVICES.set(found.fp, devs = new Map());
+  pruneDevices(devs);
+  const old = verify(cookieOf(req, 'mmn_session'));
+  let device = old && old.f === found.fp && (old.e | 0) === (found.epoch | 0) && devs.has(old.d) && !(found.revoked || []).includes(old.d) ? old.d : null;   // same browser signing in again keeps its slot
+  if (!device) {
+    if (devs.size >= found.devices) return { error: 'This code is already signed in on ' + found.devices + ' device' + (found.devices > 1 ? 's' : '') + '. Remove one in My access, or ask the owner to reset it.' };
+    device = crypto.randomBytes(8).toString('hex');
   }
- };
- w.addEventListener('pointerup',end,{passive:true});w.addEventListener('pointercancel',end,{passive:true});
- v.addEventListener('playing',()=>{try{if(!localStorage.getItem('mmn_tip')){localStorage.setItem('mmn_tip','1');gtoast('Tip: swipe left or right to change channel. Double-tap the sides to skip 10 s.',4200)}}catch(e){}},{once:true});
-})();
-const pm=u=>{const b=px(u);if(!window.IPTV_PROXY||!sess||!sess.meta)return b;const m=sess.meta,t=(m.series?m.series+' · ':'')+m.name;return b+'&n='+encodeURIComponent(t.slice(0,80))+'&k='+(sess.vod?(m.kind==='episode'?'episode':'movie'):'live')};
-function tryMode(orig,modes,k){
- const url=pm(orig);
- teardown();
- const tok=++modeTok;
- const libThen=(n,fn)=>ensureLib(n).then(()=>{if(tok===modeTok)fn()}).catch(()=>{if(tok===modeTok){lastErr=(lastErr?lastErr+' | ':'')+'could not load the '+n+' library';next()}});
- if(k>=modes.length){
-  if(window.IPTV_PROXY){status('Checking why this stream failed…');diagnose(orig).then(m=>{if(sess&&sess.orig===orig)status(m,'err')});}
-  else{const mixed=location.protocol==='https:'&&orig.startsWith('http:');
-  status(mixed?'Blocked: this page is HTTPS but the stream is HTTP. Run the proxy server (see setup notes).':'This stream won’t play. It may be offline or blocked in your region. Try another channel.','err');}
-  return;
- }
- const m=modes[k],next=()=>tryMode(orig,modes,k+1);
- const bad=()=>{if(sess&&sess.started&&!sess.vod)reconnect('connection lost');else next()};
- if(sess){sess.k=k;sess.lastTs=Date.now()}
- status('Connecting…');
- const go=()=>{const p=v.play();if(p&&p.catch)p.catch(()=>{})};
-(function(){const w=$('vwrap');let t=0;const act=()=>{w.classList.add('act');clearTimeout(t);t=setTimeout(()=>w.classList.remove('act'),3000)};['pointermove','pointerdown','touchstart','keydown'].forEach(ev=>w.addEventListener(ev,act,{passive:true}))})();
-v.onplaying=()=>{if(!/^Resumed/.test(st.textContent))status('');if(sess)sess.started=true;onStarted();v.classList.toggle('islive',!!(mp&&sess&&!sess.vod));if(mp&&sess&&!sess.vod&&!sess.cushioned){sess.cushioned=true;cushion(8)}$('live').hidden=!(!isFinite(v.duration)||mp)};v.onwaiting=()=>{dlog('waiting for data');status('Buffering…');if(mp&&sess&&!sess.vod&&sess.started)cushion(4)};
- v.ontimeupdate=()=>{if(sess&&v.currentTime!==sess.lastT){sess.lastT=v.currentTime;sess.lastTs=Date.now();sess.fails=0}};
- if(m==='hls'||m==='hlsalt'){
-  const hurl=m==='hlsalt'?pm(orig.replace(/\.ts(\?.*)?$/i,'.m3u8')):url;
-  libThen('hls',()=>{if(window.Hls&&Hls.isSupported()){
-   hls=new Hls({lowLatencyMode:false,liveSyncDurationCount:4,liveMaxLatencyDurationCount:12,maxBufferLength:40,maxMaxBufferLength:90,backBufferLength:TS_BACK,maxBufferHole:0.5,nudgeMaxRetry:8,manifestLoadingMaxRetry:1,manifestLoadingTimeOut:8000,levelLoadingMaxRetry:8,fragLoadingMaxRetry:8,fragLoadingRetryDelay:800,enableWorker:true});
-   const h=hls;
-   hls.loadSource(hurl);hls.attachMedia(v);
-   hls.on(Hls.Events.MANIFEST_PARSED,go);
-   hls.on(Hls.Events.ERROR,(ev,d)=>{
-    if(!d.fatal)return;console.warn('[hls]',d.details);lastErr=(lastErr?lastErr+' | ':'')+'hls '+(d.details||'');
-    if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&h._retry<4){h._retry++;setTimeout(()=>{if(hls===h)h.startLoad()},1000*h._retry);return}
-    if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&h._media<3){h._media++;h.recoverMediaError();return}
-    bad();
-   });
-   hls.on(Hls.Events.FRAG_LOADED,()=>{h._retry=0});
-   h._retry=0;h._media=0;
-  }else next()});
- }else if(m==='native'){
-  if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=url;v.onerror=bad;go()}else next();
- }else if(m==='ts'||m==='flv'||m==='tsalt'||m==='tstx'){
-  const turl=m==='tsalt'?pm(orig.replace(/\.m3u8(\?.*)?$/i,'.ts')):m==='tstx'?pm(/\.m3u8(\?.*)?$/i.test(orig)?orig.replace(/\.m3u8(\?.*)?$/i,'.ts'):orig)+'&tx=1':url;
-  libThen('mpegts',()=>{if(window.mpegts&&mpegts.isSupported()){
-   mp=mpegts.createPlayer({type:m==='flv'?'flv':'mpegts',isLive:true,url:turl},{enableWorker:true,enableStashBuffer:true,stashInitialSize:393216,liveBufferLatencyChasing:false,autoCleanupSourceBuffer:true,autoCleanupMaxBackwardDuration:TS_BACK+20,autoCleanupMinBackwardDuration:TS_BACK,reuseRedirectedURL:true});
-   mp.attachMediaElement(v);mp.load();
-   {const E=mpegts.Events;mp.on(E.STATISTICS_INFO,s=>{dspeed=Math.round(s.speed||0);if(s.speed>20)tsRate=tsRate?tsRate*.9+s.speed*1024*.1:s.speed*1024});E.LOADING_COMPLETE&&mp.on(E.LOADING_COMPLETE,()=>dlog('server closed the stream'));E.RECOVERED_EARLY_EOF&&mp.on(E.RECOVERED_EARLY_EOF,()=>dlog('connection dropped, recovered'))}
-   mp.on(mpegts.Events.ERROR,(t,d,i)=>{const e='ts '+t+'/'+d+(i&&i.msg?' - '+i.msg:'');console.warn('[mpegts]',t,d,i);lastErr=(lastErr?lastErr+' | ':'')+e;
-    if(m!=='tstx'&&window.IPTV_PROXY&&/ac-3|ec-3|addSourceBuffer|codecs=/i.test(e)&&sess&&!modes.includes('tstx')){TX.add(orig);modes.splice(k+1,0,'tstx');dlog('audio not supported by browser - converting on server')}
-    bad()});
-   go();
-  }else next()});
- }else{
-  v.src=url;v.onerror=bad;go();
- }
+  devs.set(device, Date.now()); noteDevice(req, device);
+  const ttl = Math.max(60, Math.min(30 * 86400, Math.floor((expOf(found) - Date.now()) / 1000)));
+  return { device, count: devs.size, cookie: setCookie(req, 'mmn_session', sign({ f: found.fp, d: device, e: found.epoch | 0 }), ttl) };
 }
-const DBG=/[?&]debug=1/.test(location.search),dl=[];let dspeed=0;
-function dlog(m){dl.push(new Date().toLocaleTimeString()+' '+m);if(dl.length>8)dl.shift()}
-if(DBG){$('dbg').hidden=false;setInterval(()=>{let a=0;try{const b=v.buffered;if(b.length)a=b.end(b.length-1)-v.currentTime}catch(e){}
- let rg='';try{const b=v.buffered;for(let i=Math.max(0,b.length-3);i<b.length;i++)rg+=' ['+b.start(i).toFixed(1)+'-'+b.end(i).toFixed(1)+']'}catch(e){}
- $('dbg').textContent='mode '+(sess?sess.modes[sess.k]:'-')+' | download '+dspeed+' KB/s | time '+v.currentTime.toFixed(1)+' | buffer ahead '+(a>3600?'JUMP':a.toFixed(1)+'s')+' | paused '+v.paused+'\nbuffered ranges:'+rg+'\n'+dl.join('\n')},500)}
-function reconnect(why){
- dlog('reconnect: '+why);
- if(!sess)return;
- if(au){if(++sess.fails<=6)audPlay(v.currentTime);return}
- if(++sess.fails>6){status('Stream keeps dropping. The channel may be offline, or your provider limits simultaneous connections.','err');sess=null;return}
- status('Reconnecting… ('+why+')');
- const s=sess,k=s.k;s.started=false;
- setTimeout(()=>{if(sess===s)tryMode(s.orig,s.modes,k)},Math.min(1000*s.fails,5000));
-}
+function pruneDevices(devs) { const cut = Date.now() - 14 * 86400000; for (const [d, t] of devs) if (t < cut) { devs.delete(d); DEVMETA.delete(d); } }
 
-function onStarted(){
- if(!sess||!sess.meta)return;
- if(sess.vod&&sess.resumeAt&&!sess.resumed){
-  sess.resumed=true;sess.guard=Date.now()+4000;const at=sess.resumeAt;
-  v.addEventListener('seeked',()=>{status('Resumed from '+fmtT(at)+' · press 0 to start over');setTimeout(()=>{if(/^Resumed/.test(st.textContent))status('')},4500)},{once:true});
-  try{v.currentTime=at}catch(e){}
- }
- if(!sess.logged){sess.logged=true;histSave(sess.meta,sess.vod?(sess.resumeAt||0):0,sess.vod&&isFinite(v.duration)?v.duration:0,false)}
+/* returns { entry, device } for a signed-in member, or { error } */
+function memberOf(req) {
+  const p = verify(cookieOf(req, 'mmn_session'));
+  if (!p) return { error: 'login' };
+  const e = BYFP.get(p.f);
+  if (!e) return { error: 'revoked' };
+  if (e.paused) return { error: 'paused', entry: e };
+  if (Date.now() > expOf(e)) return { error: 'expired', entry: e };
+  if ((p.e | 0) !== (e.epoch | 0)) return { error: 'signedout', entry: e };
+  if (e.revoked && e.revoked.includes(p.d)) return { error: 'signedout', entry: e };
+  let devs = DEVICES.get(e.fp); if (!devs) DEVICES.set(e.fp, devs = new Map());
+  if (!devs.has(p.d)) { pruneDevices(devs); if (devs.size >= e.devices) return { error: 'devices', entry: e }; }
+  devs.set(p.d, Date.now()); noteDevice(req, p.d);
+  { const t = Date.now(); if (!e.lastSeenAt || t - e.lastSeenAt > 300000) { e.lastSeenAt = t; usageDirty = true; } }
+  return { entry: e, device: p.d };
 }
-let lastSave=0;
-function savePos(force){
- if(!sess||!sess.vod||!sess.meta||!sess.started)return;
- if(sess.guard&&Date.now()<sess.guard)return;          /* wait for the resume jump to finish */
- const d=v.duration,t=v.currentTime;if(!isFinite(d)||d<=0||!isFinite(t))return;
- if(!force&&Date.now()-lastSave<5000)return;lastSave=Date.now();
- const done=t/d>0.95||d-t<30;
- histSave(sess.meta,done?0:t,d,done);
-}
-v.addEventListener('timeupdate',()=>savePos(false));
-v.addEventListener('pause',()=>savePos(true));
-v.addEventListener('ended',()=>{if(au&&au.dur&&v.currentTime<au.dur-90)return;if(sess&&sess.vod&&sess.meta)histSave(sess.meta,0,isFinite(v.duration)?v.duration:0,true)});
-addEventListener('pagehide',()=>savePos(true));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos(true)});
-setInterval(()=>{ /* watchdog: never-started streams advance to the next mode; frozen picture reconnects */
- if(!sess||sess.vod)return;
- if(!sess.started){const mm=sess.modes[sess.k]||'';if(Date.now()-sess.lastTs>(/^(ts|tsalt|flv|tstx)$/.test(mm)?30000:12000))tryMode(sess.orig,sess.modes,sess.k+1);return}
- if(v.paused||v.seeking)return;
- if(Date.now()-sess.lastTs>10000)reconnect('stalled');
-},2000);
-/* ---- audio language: hls.js tracks, or the browser's own audioTracks (Safari and some TVs) ---- */
-function audList(){
- if(hls&&hls.audioTracks&&hls.audioTracks.length>1)return hls.audioTracks.map((t,i)=>({name:t.name||t.lang,on:i===hls.audioTrack,set:()=>hls.audioTrack=i}));
- const a=v.audioTracks;if(!a||a.length<2)return [];
- return Array.from(a,(t,i)=>({name:t.label||t.language,on:t.enabled,set:()=>{for(let j=0;j<a.length;j++)a[j].enabled=j===i}}));
-}
-let audSig='';
-setInterval(()=>{const el=$('aud'),l=audList(),sig=l.map(t=>t.name+(t.on?'*':'')).join('|');if(sig===audSig)return;audSig=sig;
- el.hidden=!l.length;el.innerHTML=l.map((t,i)=>'<option value="'+i+'"'+(t.on?' selected':'')+'>Audio: '+esc(t.name||'Track '+(i+1))+'</option>').join('')},1000);
-$('aud').onchange=e=>{const t=audList()[+e.target.value];if(t)t.set()};
+function streamInc(w, res) { let m = STREAMS.get(w.entry.fp); if (!m) STREAMS.set(w.entry.fp, m = new Map()); m.set(w.device, (m.get(w.device) || 0) + 1); let o = OPEN.get(w.entry.fp); if (!o) OPEN.set(w.entry.fp, o = new Set()); o.add(res); res._dev = w.device;
+  let n = 0; for (const mm of STREAMS.values()) for (const c of mm.values()) if (c > 0) n++;
+  const d = istDay(); if (n > (STORE.peak[d] || 0)) { STORE.peak[d] = n; usageDirty = true; } }
+function streamDec(w, res) { const m = STREAMS.get(w.entry.fp); if (m) { const n = (m.get(w.device) || 1) - 1; n ? m.set(w.device, n) : m.delete(w.device); } const o = OPEN.get(w.entry.fp); if (o) { o.delete(res); if (!o.size) OPEN.delete(w.entry.fp); } }
+function otherScreens(w) { const m = STREAMS.get(w.entry.fp); let n = 0; if (m) for (const [d, c] of m) if (d !== w.device && c > 0) n++; return n; }
 
-/* ---- server audio switching (MP4/MKV): the stream starts at `base`, so currentTime and duration are offset ---- */
-const MP=HTMLMediaElement.prototype,CT=Object.getOwnPropertyDescriptor(MP,'currentTime');
-let au=null;
-function audReset(){if(au){delete v.currentTime;delete v.duration;au=null}$('audbar').hidden=true;$('audt').hidden=true;v.classList.remove('islive');v.controls=true}
-function audPlay(t){if(!au||!sess)return;au.base=Math.max(0,Math.min(t,au.dur?au.dur-5:t));sess.lastTs=Date.now();status('Loading audio…');
- v.src=location.origin+'/remux?u='+encodeURIComponent(sess.orig)+'&a='+au.a+'&t='+au.base.toFixed(1)+'&k=episode&n='+encodeURIComponent($('title').textContent);
- v.onerror=()=>status('This audio track could not be played. Pick another, or choose the episode again.','err');
- v.addEventListener('playing',()=>status(''),{once:true});v.play().catch(()=>{})}
-const audCut=()=>{if(au&&au.dur&&v.currentTime<au.dur-90){audPlay(v.currentTime);return true}return false};
-$('audb').onclick=async()=>{
- if(!sess||!sess.vod)return;const s=sess,at=v.currentTime,old=au?au.a:-1;
- v.onerror=null;v.pause();audReset();v.removeAttribute('src');v.load();status('Reading audio languages…');   /* free the provider connection first */
- let j=null;try{const r=await fetch('/tracks?u='+encodeURIComponent(s.orig));if(r.ok)j=await r.json()}catch(e){}
- if(sess!==s)return;
- au={a:Math.max(0,old),base:0,dur:j?j.duration:0,at};
- Object.defineProperty(v,'currentTime',{configurable:true,get:()=>au.base+CT.get.call(v),set:x=>{const n=x-au.base,b=v.buffered;for(let i=0;i<b.length;i++)if(n>=b.start(i)&&n<=b.end(i))return CT.set.call(v,n);audPlay(x)}});
- Object.defineProperty(v,'duration',{configurable:true,get:()=>au.dur||NaN});
- v.classList.add('islive');$('audbar').hidden=!au.dur;v.controls=!au.dur;s.resumed=true;
- if(!j){audPlay(at);setTimeout(()=>status('Could not read the audio languages for this title.','err'),1500);return}
- const el=$('audt'),nm=(t,i)=>t.title||({hin:'Hindi',eng:'English',spa:'Spanish',tam:'Tamil',tel:'Telugu',fre:'French',ger:'German',ara:'Arabic',jpn:'Japanese',kor:'Korean'})[t.lang]||t.lang||'Track '+(i+1);
- el.innerHTML=j.tracks.map((t,i)=>'<option value="'+i+'">Audio: '+esc(nm(t,i))+'</option>').join('');el.value=au.a;el.hidden=j.tracks.length<2;
- audPlay(at);
+const WHY = {
+  expired: 'Your access code has expired. Enter a new code to continue.',
+  revoked: 'Your access was removed. Enter a new code to continue.',
+  paused: 'Your access is paused. Please contact the owner.',
+  signedout: 'You were signed out. Enter your code to continue.',
+  devices: 'This code is already signed in on the maximum number of devices.'
 };
-$('audt').onchange=e=>{if(!au)return;au.a=+e.target.value;audPlay(v.currentTime)};
-$('audp').onclick=()=>v.paused?v.play():v.pause();
-$('audm').onclick=()=>{v.muted=!v.muted};
-$('audf').onclick=()=>$('fs').click();
-$('audr').onchange=e=>{if(au)v.currentTime=au.dur*e.target.value/1000};
-setInterval(()=>{$('audb').hidden=!(window.IPTV_PROXY&&sess&&sess.vod&&$('audt').hidden&&$('aud').hidden);
- if(au&&au.dur){$('audp').textContent=v.paused?'▶':'❚❚';$('audm').textContent=v.muted?'🔇':'🔊';if(document.activeElement!==$('audr'))$('audr').value=1000*v.currentTime/au.dur;$('audl').textContent=fmtT(v.currentTime)+' / '+fmtT(au.dur)}},500);
+const GATE_HTML = String.raw`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MMN · Access</title><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238b7bff'/%3E%3Cpath d='M12 9v14l11-7z' fill='%23140e40'/%3E%3C/svg%3E"><meta name="theme-color" content="#0b1020"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{--bg:#0d0f1f;--panel:#161938;--line:#2a2e5c;--text:#eef0ff;--mute:#9aa0d0;--accent:#8b7bff;--err:#ff7a8a}*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;place-items:center;padding:24px}
+main{width:100%;max-width:420px}.logo{display:flex;align-items:center;gap:12px;margin-bottom:26px}.logo i{width:40px;height:40px;border-radius:12px;background:var(--accent);display:grid;place-items:center}
+.logo i:after{content:"";border-left:13px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}.logo b{font-size:28px}
+h1{font-size:22px;margin:0 0 6px}p{color:var(--mute);margin:0 0 18px}input{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--text);font:600 18px ui-monospace,Consolas,monospace;letter-spacing:2px;text-transform:uppercase}
+input:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button{margin-top:12px;width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:600 16px inherit;cursor:pointer}button:disabled{opacity:.6;cursor:default}
+button.alt{background:transparent;border:1px solid var(--line);color:var(--text);padding:12px;font-size:15px}
+#msg{min-height:1.5em;margin-top:14px;color:var(--err);font-size:14px}small{display:block;margin-top:22px;color:var(--mute)}
+#pair{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--panel);text-align:center}#pair p{margin:0;font-size:14px}
+#pcode{font:700 42px ui-monospace,Consolas,monospace;letter-spacing:6px;margin:8px 0}#pqr{width:190px;max-width:65%;margin:8px auto 4px}#pqr svg{display:block;width:100%;height:auto;border-radius:8px}body,button{font-family:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}input#c{font-family:ui-monospace,Consolas,monospace}h1,.logo b{font-family:"Bricolage Grotesque",system-ui,sans-serif}</style></head><body><main>
+<div class="logo"><i></i><b>MMN</b></div><h1>Enter your access code</h1><p>Access is by invitation. Ask the person who invited you for a code.</p>
+<form id="f"><input id="c" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" placeholder="XXXX-XXXX-XXXX" aria-label="Access code" autofocus><button id="b" type="submit">Continue</button></form>
+<button id="pbtn" class="alt" type="button">Use my phone to sign in (for TVs)</button>
+<div id="pair" hidden><p>On your phone, scan this code, or open <b id="phost"></b> and type the code:</p><div id="pcode" aria-live="polite">---</div><div id="pqr"></div><p id="pstate" role="status">Getting a code...</p><button id="pagain" class="alt" type="button" hidden>Get a new code</button></div>
+<div id="msg" role="alert">__NOTE__</div><small>Your code is private. Do not share it.</small></main>
+<script>(function(){var NEXT=__NEXT__;
+var f=document.getElementById('f'),c=document.getElementById('c'),b=document.getElementById('b'),m=document.getElementById('msg');
+c.oninput=function(){var s=c.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,32);c.value=s.replace(/(.{4})(?=.)/g,'$1-')};
+f.onsubmit=function(e){e.preventDefault();if(!c.value.trim())return;b.disabled=true;m.textContent='';
+fetch('/gate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:c.value,next:NEXT})}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){
+if(r.ok){location.href=j.next||NEXT||'/app';return}m.textContent=j.error||'Could not check the code. Try again.';b.disabled=false})}).catch(function(){m.textContent='Could not reach the server. Try again.';b.disabled=false})};
+var pid=null,timer=null,$=function(i){return document.getElementById(i)};
+function stop(){clearInterval(timer);timer=null}
+function showQr(url){var q=$('pqr');function put(){try{q.innerHTML=window.qrSvg(url)}catch(e){q.textContent=''}}
+if(window.qrSvg)put();else{var s=document.createElement('script');s.src='/qr.js';s.onload=put;document.head.appendChild(s)}}
+function poll(){fetch('/pair/poll?id='+encodeURIComponent(pid),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+if(j.state==='ok'){stop();$('pstate').textContent='Signed in. Opening...';location.href='/app'}
+else if(j.state==='expired'){stop();$('pstate').textContent='This code expired.';$('pagain').hidden=false}
+else if(j.state==='devices'){stop();$('pstate').textContent=j.error;$('pagain').hidden=false}}).catch(function(){})}
+function start(){stop();$('pagain').hidden=true;$('pstate').textContent='Getting a code...';
+fetch('/pair/start',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})}).then(function(o){
+if(!o.ok){$('pstate').textContent=o.j.error||'Could not start.';$('pagain').hidden=false;return}
+pid=o.j.id;$('pcode').textContent=o.j.code.slice(0,3)+'-'+o.j.code.slice(3);$('phost').textContent=location.host+'/me';showQr(location.origin+'/me?pair='+o.j.code);
+$('pstate').textContent='Waiting for your phone...';timer=setInterval(poll,2000)}).catch(function(){$('pstate').textContent='Could not reach the server.';$('pagain').hidden=false})}
+$('pbtn').onclick=function(){$('pair').hidden=false;$('pbtn').hidden=true;start()};$('pagain').onclick=start;
+})();</script></body></html>`;
+const ME_HTML = String.raw`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>MMN · My access</title><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238b7bff'/%3E%3Cpath d='M12 9v14l11-7z' fill='%23140e40'/%3E%3C/svg%3E"><meta name="theme-color" content="#0b1020"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>:root{--bg:#0d0f1f;--panel:#161938;--raise:#1f2450;--line:#2a2e5c;--text:#eef0ff;--mute:#9aa0d0;--accent:#8b7bff;--ok:#5fd6a0;--warn:#ffb86b;--err:#ff7a8a}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px;padding-top:max(20px,env(safe-area-inset-top))}
+main{max-width:720px;margin:0 auto}.top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.logo{display:flex;align-items:center;gap:10px;margin-right:auto}.logo i{width:34px;height:34px;border-radius:10px;background:var(--accent);display:grid;place-items:center}
+.logo i:after{content:"";border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}.logo b{font-size:20px}
+a.btn,button{background:var(--raise);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 14px;font:inherit;text-decoration:none;cursor:pointer}a.btn:hover,button:hover{border-color:var(--accent)}button.pri{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}button.sm{padding:5px 10px;font-size:14px}button.danger{color:var(--err)}
+h1{font-size:24px;margin:0 0 14px}h2{font-size:16px;margin:0 0 6px}.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}.small{color:var(--mute);font-size:14px;margin:0 0 10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}.tile b{display:block;font-size:22px;line-height:1.25}.tile span{color:var(--mute);font-size:13px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}.row .t{flex:1;min-width:0}.row .t div:last-child{color:var(--mute);font-size:13px}
+.tag{font-size:12px;border:1px solid #235c3b;color:var(--ok);border-radius:99px;padding:1px 8px;margin-left:6px}input{width:100%;max-width:220px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0d1328;color:var(--text);font:600 18px ui-monospace,Consolas,monospace;letter-spacing:3px;text-transform:uppercase}
+input:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}#perr,#pok{min-height:1.4em;font-size:14px;margin-top:8px}#perr{color:var(--err)}#pok{color:var(--ok)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--raise);border:1px solid var(--accent);border-radius:10px;padding:10px 16px;max-width:90vw}[hidden]{display:none!important}</style></head><body><main>
+<div class="top"><div class="logo"><i></i><b>MMN</b></div><a class="btn" href="/app">Back to player</a></div>
+<h1 id="hello">My access</h1>
+<div class="tiles"><div class="tile"><b id="t1">-</b><span>Access</span></div><div class="tile"><b id="t2">-</b><span>Data used today</span></div><div class="tile"><b id="t3">-</b><span>Data used this month</span></div></div>
+<div class="card"><h2>My devices <span id="dcount" class="small"></span></h2><p class="small">Remove a device you no longer use to free its place. It is signed out straight away.</p><div id="devs"></div></div>
+<div class="card"><h2>Sign in a TV</h2><p class="small">On the TV, open this site and choose "Use my phone to sign in". Then type the code shown on the TV here, or scan the TV's QR code.</p>
+<input id="pc" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC-123" aria-label="Code shown on the TV"> <button id="pcheck" class="pri">Check</button>
+<div id="pconf" hidden class="card" style="margin:12px 0 0;background:#10143a"><div id="pwho"></div><p class="small" style="margin:8px 0">Only approve if you are looking at this code on your own TV right now.</p><button id="pyes" class="pri">Approve</button> <button id="pno">Cancel</button></div>
+<div id="perr" role="alert"></div><div id="pok" role="status"></div></div>
+<div id="toast" role="status" hidden></div></main>
+<script>(function(){var $=function(i){return document.getElementById(i)},cur=null;
+function api(m,p,b){return fetch(p,{method:m,headers:{'Content-Type':'application/json','X-Me':'1'},body:b?JSON.stringify(b):undefined,cache:'no-store'}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){
+if(r.status===401){location.href='/gate?next=/me';throw new Error('login')}if(!r.ok)throw new Error(j.error||('Error '+r.status));return j})})}
+function toast(t){var e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(function(){e.hidden=true},2800)}
+function mb(n){return n>=1000?(n/1000).toFixed(1)+' GB':Math.round(n)+' MB'}
+function ago(t,now){var s=Math.max(0,Math.round((now-t)/1000));if(s<90)return'just now';if(s<5400)return Math.round(s/60)+' min ago';if(s<172800)return Math.round(s/3600)+' h ago';return Math.round(s/86400)+' days ago'}
+function load(){api('GET','/me/api').then(function(d){
+$('hello').textContent='Hi '+d.name;
+var left=d.expires==null?null:Math.ceil((d.expires-d.now)/86400000);
+$('t1').textContent=d.expires==null?'No end date':(left>90?'Until '+new Date(d.expires).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):left>1?left+' days left':left===1?'1 day left':'Ends today');
+$('t2').textContent=mb(d.usage.today);$('t3').textContent=mb(d.usage.month);
+$('dcount').textContent=d.devices.length+' of '+d.limit+' used';
+var h=$('devs');h.textContent='';
+if(!d.devices.length){var e=document.createElement('p');e.className='small';e.textContent='No devices yet.';h.appendChild(e)}
+d.devices.forEach(function(x){var row=document.createElement('div'),t=document.createElement('div'),a=document.createElement('div'),b=document.createElement('div'),bt=document.createElement('button');
+row.className='row';t.className='t';a.textContent=x.label;if(x.current){var g=document.createElement('span');g.className='tag';g.textContent='This device';a.appendChild(g)}
+b.textContent='Last used '+ago(x.last,d.now);t.append(a,b);bt.className='sm danger';bt.textContent=x.current?'Sign out':'Remove';
+bt.onclick=function(){if(!confirm(x.current?'Sign out of this device?':'Remove '+x.label+'? It is signed out straight away.'))return;
+api('POST','/me/api/device/remove',{id:x.id}).then(function(r){if(r.self){location.href='/gate';return}toast('Device removed');load()}).catch(function(er){if(er.message!=='login')toast(er.message)})};
+row.append(t,bt);h.appendChild(row)})}).catch(function(e){if(e.message!=='login')toast(e.message)})}
+function check(){$('perr').textContent='';$('pok').textContent='';$('pconf').hidden=true;var c=$('pc').value.trim();if(!c)return;
+api('POST','/me/api/pair/lookup',{code:c}).then(function(r){cur=c;$('pwho').textContent=r.label+' is asking to sign in to your access.';$('pconf').hidden=false}).catch(function(e){if(e.message!=='login')$('perr').textContent=e.message})}
+$('pcheck').onclick=check;$('pc').onkeydown=function(e){if(e.key==='Enter')check()};
+$('pno').onclick=function(){$('pconf').hidden=true;cur=null};
+$('pyes').onclick=function(){api('POST','/me/api/pair/approve',{code:cur}).then(function(){$('pconf').hidden=true;$('pc').value='';$('pok').textContent='Approved. Your TV will sign in in a few seconds.';load()}).catch(function(e){if(e.message!=='login'){$('perr').textContent=e.message;$('pconf').hidden=true}})};
+var q=new URLSearchParams(location.search).get('pair');if(q){$('pc').value=q;history.replaceState(null,'','/me');check()}
+load();})();</script></body></html>`;
+const QR_JS = "/* Tiny QR code generator (byte mode, error correction M, versions 1-10). window.qrSvg(text) returns an SVG string. */\n(function (root) {\n  'use strict';\n  var EXP = new Uint8Array(512), LOG = new Uint8Array(256);\n  for (var i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }\n  for (i = 255; i < 512; i++) EXP[i] = EXP[i - 255];\n  function mul(a, b) { return a && b ? EXP[LOG[a] + LOG[b]] : 0; }\n  function rsGen(n) { var g = [1]; for (var i = 0; i < n; i++) { var ng = new Array(g.length + 1).fill(0); for (var j = 0; j < g.length; j++) { ng[j] ^= g[j]; ng[j + 1] ^= mul(g[j], EXP[i]); } g = ng; } return g; }\n  function rsEnc(data, n) { var g = rsGen(n), res = new Array(n).fill(0); for (var k = 0; k < data.length; k++) { var f = data[k] ^ res.shift(); res.push(0); if (f) for (var i = 0; i < n; i++) res[i] ^= mul(g[i + 1], f); } return res; }\n  var VER = { 1: [10, [[1, 16]]], 2: [16, [[1, 28]]], 3: [26, [[1, 44]]], 4: [18, [[2, 32]]], 5: [24, [[2, 43]]], 6: [16, [[4, 27]]], 7: [18, [[4, 31]]], 8: [22, [[2, 38], [2, 39]]], 9: [22, [[3, 36], [2, 37]]], 10: [26, [[4, 43], [1, 44]]] };\n  var ALIGN = { 1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34], 7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50] };\n  function dataCw(v) { return VER[v][1].reduce(function (a, b) { return a + b[0] * b[1]; }, 0); }\n  function utf8(s) { if (typeof TextEncoder !== 'undefined') return Array.prototype.slice.call(new TextEncoder().encode(s)); var e = unescape(encodeURIComponent(s)), o = []; for (var i = 0; i < e.length; i++) o.push(e.charCodeAt(i)); return o; }\n  function bit(n, i) { return ((n >>> i) & 1) !== 0; }\n  function matrix(text, forceMask) {\n    var bytes = utf8(String(text)), v = 0;\n    for (var t = 1; t <= 10; t++) { if (4 + (t < 10 ? 8 : 16) + 8 * bytes.length <= dataCw(t) * 8) { v = t; break; } }\n    if (!v) throw new Error('Text is too long for the QR code');\n    var bits = [];\n    function put(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); }\n    put(4, 4); put(bytes.length, v < 10 ? 8 : 16); bytes.forEach(function (b) { put(b, 8); });\n    var cap = dataCw(v) * 8; put(0, Math.min(4, cap - bits.length)); while (bits.length % 8) bits.push(0);\n    var cw = []; for (var i = 0; i < bits.length; i += 8) { var b = 0; for (var j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; cw.push(b); }\n    for (var pad = 0xec; cw.length < dataCw(v); pad ^= 0xec ^ 0x11) cw.push(pad);\n    var ecLen = VER[v][0], blocks = [], pos = 0;\n    VER[v][1].forEach(function (g) { for (var c = 0; c < g[0]; c++) { var d = cw.slice(pos, pos + g[1]); pos += g[1]; blocks.push({ d: d, e: rsEnc(d, ecLen) }); } });\n    var all = [], maxD = Math.max.apply(null, blocks.map(function (b) { return b.d.length; }));\n    for (i = 0; i < maxD; i++) blocks.forEach(function (b) { if (i < b.d.length) all.push(b.d[i]); });\n    for (i = 0; i < ecLen; i++) blocks.forEach(function (b) { all.push(b.e[i]); });\n    var size = 17 + 4 * v, M = [], F = [];\n    for (i = 0; i < size; i++) { M.push(new Array(size).fill(false)); F.push(new Array(size).fill(false)); }\n    function setF(x, y, dark) { M[y][x] = dark; F[y][x] = true; }\n    for (i = 0; i < size; i++) { setF(6, i, i % 2 === 0); setF(i, 6, i % 2 === 0); }\n    function finder(cx, cy) { for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) { var d = Math.max(Math.abs(dx), Math.abs(dy)), xx = cx + dx, yy = cy + dy; if (xx >= 0 && xx < size && yy >= 0 && yy < size) setF(xx, yy, d !== 2 && d !== 4); } }\n    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);\n    var al = ALIGN[v], last = al.length - 1;\n    al.forEach(function (ax, ai) { al.forEach(function (ay, aj) { if ((ai === 0 && aj === 0) || (ai === 0 && aj === last) || (ai === last && aj === 0)) return; for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) setF(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }); });\n    function formatBits(mask) { var data = (0 << 3) | mask, rem = data; for (var i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537); return ((data << 10) | rem) ^ 0x5412; }\n    function drawFormat(mask) {\n      var b = formatBits(mask), i;\n      for (i = 0; i <= 5; i++) setF(8, i, bit(b, i)); setF(8, 7, bit(b, 6)); setF(8, 8, bit(b, 7)); setF(7, 8, bit(b, 8));\n      for (i = 9; i < 15; i++) setF(14 - i, 8, bit(b, i));\n      for (i = 0; i < 8; i++) setF(size - 1 - i, 8, bit(b, i));\n      for (i = 8; i < 15; i++) setF(8, size - 15 + i, bit(b, i));\n      setF(8, size - 8, true);\n    }\n    drawFormat(0);\n    if (v >= 7) { var rem = v; for (i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25); var vb = (v << 12) | rem; for (i = 0; i < 18; i++) { var a = size - 11 + (i % 3), bb = Math.floor(i / 3), db = bit(vb, i); setF(a, bb, db); setF(bb, a, db); } }\n    var k = 0;\n    for (var right = size - 1; right >= 1; right -= 2) {\n      if (right === 6) right = 5;\n      for (var vert = 0; vert < size; vert++) for (var jj = 0; jj < 2; jj++) {\n        var xx = right - jj, up = ((right + 1) & 2) === 0, yy = up ? size - 1 - vert : vert;\n        if (!F[yy][xx] && k < all.length * 8) { M[yy][xx] = bit(all[k >>> 3], 7 - (k & 7)); k++; }\n      }\n    }\n    function applyMask(mask) {\n      for (var y = 0; y < size; y++) for (var x = 0; x < size; x++) {\n        var inv; switch (mask) { case 0: inv = (x + y) % 2 === 0; break; case 1: inv = y % 2 === 0; break; case 2: inv = x % 3 === 0; break; case 3: inv = (x + y) % 3 === 0; break;\n          case 4: inv = (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0; break; case 5: inv = x * y % 2 + x * y % 3 === 0; break; case 6: inv = (x * y % 2 + x * y % 3) % 2 === 0; break; default: inv = ((x + y) % 2 + x * y % 3) % 2 === 0; }\n        if (!F[y][x] && inv) M[y][x] = !M[y][x];\n      }\n    }\n    function penalty() {\n      var p = 0, y, x, run, i;\n      function lines(get) { for (var a = 0; a < size; a++) { run = 1; for (var b = 1; b < size; b++) { if (get(a, b) === get(a, b - 1)) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } } }\n      lines(function (a, b) { return M[a][b]; }); lines(function (a, b) { return M[b][a]; });\n      for (y = 0; y < size - 1; y++) for (x = 0; x < size - 1; x++) { var c = M[y][x]; if (c === M[y][x + 1] && c === M[y + 1][x] && c === M[y + 1][x + 1]) p += 3; }\n      var pat1 = '10111010000', pat2 = '00001011101';\n      for (var a = 0; a < size; a++) { var r = '', cc = ''; for (var b = 0; b < size; b++) { r += M[a][b] ? '1' : '0'; cc += M[b][a] ? '1' : '0'; }\n        [r, cc].forEach(function (s) { for (i = 0; i + 11 <= s.length; i++) { var sub = s.substr(i, 11); if (sub === pat1 || sub === pat2) p += 40; } }); }\n      var dark = 0; for (y = 0; y < size; y++) for (x = 0; x < size; x++) if (M[y][x]) dark++;\n      var tot = size * size, kk = Math.ceil(Math.abs(dark * 20 - tot * 10) / tot) - 1; if (kk > 0) p += kk * 10;\n      return p;\n    }\n    var best = forceMask, bestP = Infinity;\n    if (best === undefined) { for (var m = 0; m < 8; m++) { applyMask(m); drawFormat(m); var pp = penalty(); if (pp < bestP) { bestP = pp; best = m; } applyMask(m); } }\n    applyMask(best); drawFormat(best);\n    return { size: size, version: v, mask: best, get: function (x, y) { return M[y][x]; } };\n  }\n  function svg(text, opt) {\n    opt = opt || {}; var q = matrix(text), m = opt.margin == null ? 4 : opt.margin, n = q.size + 2 * m, d = '';\n    for (var y = 0; y < q.size; y++) { var x = 0; while (x < q.size) { if (q.get(x, y)) { var s = x; while (x < q.size && q.get(x, y)) x++; d += 'M' + (s + m) + ' ' + (y + m) + 'h' + (x - s) + 'v1h-' + (x - s) + 'z'; } else x++; } }\n    return '<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 ' + n + ' ' + n + '\" shape-rendering=\"crispEdges\" role=\"img\" aria-label=\"' + (opt.label || 'QR code') + '\"><rect width=\"' + n + '\" height=\"' + n + '\" fill=\"#fff\"/><path d=\"' + d + '\" fill=\"#000\"/></svg>';\n  }\n  root.qrSvg = svg; root.qrMatrix = matrix;\n})(typeof window !== 'undefined' ? window : globalThis);\n";
+function gatePage(why, next) { return GATE_HTML.replace('__NOTE__', WHY[why] || '').replace('__NEXT__', JSON.stringify(safeNext(next))); }
+function readBody(req, max = 8192) {
+  return new Promise((resolve, reject) => {
+    let n = 0; const ch = [];
+    req.on('data', c => { n += c.length; if (n > max) { reject(new Error('too big')); req.destroy(); return; } ch.push(c); });
+    req.on('end', () => resolve(Buffer.concat(ch).toString())); req.on('error', reject);
+  });
+}
+function acceptsEnc(req, enc) { return new RegExp('\\b' + enc + '\\b').test(String((req && req.headers['accept-encoding']) || '')); }
+function sendJson(res, code, o, extra) {
+  const h = { ...SEC, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...(extra || {}) };
+  let body = Buffer.from(JSON.stringify(o));
+  if (body.length > 1024 && acceptsEnc(res.req, 'gzip')) { body = zlib.gzipSync(body, { level: 5 }); h['Content-Encoding'] = 'gzip'; h.Vary = 'Accept-Encoding'; }
+  h['Content-Length'] = body.length; res.writeHead(code, h); res.end(body);
+}
+const STATIC = new Map();   // file -> prepared copy (raw, gzip, brotli, etag); rebuilt only when the file changes
+function staticPage(file, transform) {
+  const fp = path.join(__dirname, file), st = fs.statSync(fp); let c = STATIC.get(file);
+  if (!c || c.mtime !== st.mtimeMs) {
+    let raw = fs.readFileSync(fp, 'utf8'); if (transform) raw = transform(raw);
+    const buf = Buffer.from(raw);
+    c = { mtime: st.mtimeMs, raw: buf, gz: zlib.gzipSync(buf, { level: 9 }), br: zlib.brotliCompressSync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }), etag: 'W/"' + crypto.createHash('sha1').update(buf).digest('hex').slice(0, 16) + '"' };
+    STATIC.set(file, c);
+  }
+  return c;
+}
+function sendStatic(req, res, c, type) {
+  const h = { ...SEC, 'Content-Type': type, 'Cache-Control': 'no-cache', ETag: c.etag, Vary: 'Accept-Encoding' };
+  const inm = String(req.headers['if-none-match'] || '');
+  if (inm && inm.split(',').some(x => x.trim() === c.etag)) { res.writeHead(304, h); return res.end(); }
+  let body = c.raw;
+  if (acceptsEnc(req, 'br')) { body = c.br; h['Content-Encoding'] = 'br'; } else if (acceptsEnc(req, 'gzip')) { body = c.gz; h['Content-Encoding'] = 'gzip'; }
+  h['Content-Length'] = body.length; res.writeHead(200, h); res.end(req.method === 'HEAD' ? undefined : body);
+}
+/* channel lists (get_live_streams ...) are big, rarely change and are asked for again at every visit: keep a compressed copy for a few minutes */
+const LIST_TTL = (+process.env.LIST_CACHE_SECONDS || 300) * 1000, LIST_MAX = (+process.env.LIST_CACHE_MB || 80) * 1048576, LIST_RAW_MAX = 64 * 1048576;
+const LIST_ACTIONS = new Set(['get_live_categories', 'get_live_streams', 'get_vod_categories', 'get_vod_streams', 'get_series_categories', 'get_series']);
+const LISTC = new Map(); let listBytes = 0;
+const LIST_HDR = 'private, max-age=' + Math.round(LIST_TTL / 1000) + ', stale-while-revalidate=86400';
+function listActionOf(t) { try { const x = new URL(t); return /\/player_api\.php$/i.test(x.pathname) && LIST_ACTIONS.has(x.searchParams.get('action')) ? x.searchParams.get('action') : ''; } catch { return ''; } }
+function listGet(key) { const e = LISTC.get(key); if (!e) return null; if (Date.now() - e.t > LIST_TTL) { listBytes -= e.gz.length; LISTC.delete(key); return null; } return e; }
+function listSet(key, e) {
+  if (e.gz.length > LIST_MAX / 3) return;
+  const old = LISTC.get(key); if (old) { listBytes -= old.gz.length; LISTC.delete(key); }
+  LISTC.set(key, e); listBytes += e.gz.length;
+  for (const [k, v] of LISTC) { if (listBytes <= LIST_MAX) break; listBytes -= v.gz.length; LISTC.delete(k); }
+}
+setInterval(() => { for (const k of [...LISTC.keys()]) listGet(k); }, 60000).unref();
+function sendList(req, res, e) {
+  const h = { ...SEC, 'Content-Type': e.ct, 'Cache-Control': LIST_HDR, Vary: 'Accept-Encoding' };
+  if (acceptsEnc(req, 'gzip')) { h['Content-Encoding'] = 'gzip'; h['Content-Length'] = e.gz.length; res.writeHead(200, h); return res.end(e.gz); }
+  const raw = zlib.gunzipSync(e.gz); h['Content-Length'] = raw.length; res.writeHead(200, h); res.end(raw);
+}
 
-v.addEventListener('ended',()=>{if(!sess||audCut())return;if(sess.vod){if(mode==='episodes')step(1)}else reconnect('stream ended')});
-addEventListener('online',()=>{if(sess&&!sess.vod)reconnect('back online')});
+async function handleGate(req, res, u) {
+  if (!gateOn()) { res.writeHead(302, { Location: '/app' }); return res.end(); }
+  if (req.method === 'GET') {
+    if (!memberOf(req).error && !u.searchParams.get('why')) { res.writeHead(302, { Location: safeNext(u.searchParams.get('next')) || '/app' }); return res.end(); }
+    res.writeHead(200, { ...SEC, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(gatePage(u.searchParams.get('why') || '', u.searchParams.get('next') || ''));
+  }
+  if (req.method !== 'POST') return fail(res, 405, 'GET or POST only');
+  const site = req.headers['sec-fetch-site']; if (site && site !== 'same-origin') return fail(res, 403, 'Same-origin requests only');
+  const ip = clientIp(req), now = Date.now();
+  let t = tries.get(ip); if (!t || t.reset < now) { t = { n: 0, reset: now + 15 * 60000 }; tries.set(ip, t); }
+  if (t.n >= 10) return sendJson(res, 429, { error: 'Too many wrong attempts. Please try again in a few minutes.' });
+  let code = '', nextP = '';
+  try { const raw = await readBody(req); try { const j = JSON.parse(raw); code = j.code; nextP = j.next; } catch { const q = new URLSearchParams(raw); code = q.get('code'); nextP = q.get('next'); } } catch { return sendJson(res, 400, { error: 'Bad request' }); }
+  const h = hashCode(code);
+  let found = null; for (const x of HASHES) if (crypto.timingSafeEqual(h, x.hash)) found = x.m;   // checks every code, so timing reveals nothing
+  if (!found || !normCode(code)) { t.n++; console.log('[access] wrong code from ' + ip); return sendJson(res, 401, { error: 'That code is not valid.' }); }
+  if (found.paused) return sendJson(res, 401, { error: WHY.paused });
+  if (Date.now() > expOf(found)) return sendJson(res, 401, { error: 'This code expired on ' + dateStr(found.expires) + '.' });
+  const ss = startSession(req, found);
+  if (ss.error) { console.log('[access] ' + found.name + ' refused: device limit (' + found.devices + ')'); return sendJson(res, 401, { error: ss.error }); }
+  console.log('[access] sign-in ok member=' + found.name + ' device=' + ss.device.slice(0, 4) + ' (' + ss.count + '/' + found.devices + ' devices)');
+  return sendJson(res, 200, { ok: true, next: safeNext(nextP) || '' }, { 'Set-Cookie': ss.cookie });
+}
 
-/* ---------- Controls ---------- */
-const step=d=>{if(!view.length)return;let p=view.findIndex(x=>x.i===cur);p=(p+d+view.length)%view.length;playIndex(view[p].i);const el=list.querySelector('li.on');if(el)el.scrollIntoView({block:'nearest'})};
-$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-$('fs').onclick=()=>{const w=$('vwrap');
- if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}
- else if(w.requestFullscreen)w.requestFullscreen();
- else if(v.webkitEnterFullscreen)v.webkitEnterFullscreen(); /* iPhone */
-};
-$('pip').onclick=()=>{
- if(document.pictureInPictureEnabled&&!v.disablePictureInPicture){document.pictureInPictureElement?document.exitPictureInPicture():v.requestPictureInPicture().catch(()=>{})}
- else if(v.webkitSetPresentationMode)v.webkitSetPresentationMode(v.webkitPresentationMode==='picture-in-picture'?'inline':'picture-in-picture');
- else status('Picture-in-picture is not supported on this browser.','err');
-};
-document.addEventListener('keydown',e=>{
- if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
- const k=e.key;if(!document.body.classList.contains('watch')&&k!=='?')return;
- if(k==='ArrowUp'||k==='ChannelUp'||k==='PageUp'){e.preventDefault();step(-1)}
- else if(k==='ArrowDown'||k==='ChannelDown'||k==='PageDown'){e.preventDefault();step(1)}
- else if(k==='f'||k==='F')$('fs').click();
- else if(k==='m'||k==='M')v.muted=!v.muted;
- else if(k==='0'&&sess&&sess.vod){v.currentTime=0}
- else if(k==='ArrowLeft'||k==='j'||k==='J'){e.preventDefault();seekBy(-10)}
- else if(k==='ArrowRight'||k==='l'||k==='L'){e.preventDefault();seekBy(10)}
- else if(k==='End'&&isLiveNow()){e.preventDefault();goLive()}
- else if(k==='p'||k==='P')$('pip').click();
- else if(k==='?'&&!$('kdlg').open)$('kdlg').showModal();
- else if(k==='t'||k==='T')$('thr').click();
- else if(k===' '){e.preventDefault();v.paused?v.play():v.pause()}
+/* ---------- pair a TV with a phone ---------- */
+const PAIRS = new Map(), PAIRCODES = new Map(), pairStarts = new Map(), pairTries = new Map();
+setInterval(() => { const now = Date.now(); for (const [id, p] of PAIRS) if (p.exp < now) { PAIRS.delete(id); PAIRCODES.delete(p.code); } }, 30000).unref();
+function newPairCode() { for (;;) { const b = crypto.randomBytes(6); let c = ''; for (const x of b) c += ALPHA[x % ALPHA.length]; if (!PAIRCODES.has(c)) return c; } }
+function pairFromCode(raw) { const code = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), id = PAIRCODES.get(code), p = id && PAIRS.get(id); return p && p.exp > Date.now() ? p : null; }
+async function handlePair(req, res, u) {
+  if (!gateOn()) return fail(res, 404, 'Not found');
+  if (u.pathname === '/pair/start' && req.method === 'POST') {
+    const site = req.headers['sec-fetch-site']; if (site && site !== 'same-origin') return fail(res, 403, 'Same-origin requests only');
+    const ip = clientIp(req), now = Date.now(); let t = pairStarts.get(ip); if (!t || t.reset < now) { t = { n: 0, reset: now + 60000 }; pairStarts.set(ip, t); }
+    if (++t.n > 8) return sendJson(res, 429, { error: 'Too many tries. Please wait a minute.' });
+    if (PAIRS.size > 2000) return sendJson(res, 503, { error: 'Busy. Try again in a moment.' });
+    const id = crypto.randomBytes(18).toString('base64url'), code = newPairCode();
+    PAIRS.set(id, { id, code, label: deviceLabel(req.headers['user-agent']), created: now, exp: now + 600000, state: 'waiting', fp: null, epoch: 0 }); PAIRCODES.set(code, id);
+    return sendJson(res, 200, { id, code, ttl: 600 });
+  }
+  if (u.pathname === '/pair/poll' && req.method === 'GET') {
+    const p = PAIRS.get(u.searchParams.get('id') || '');
+    if (!p || p.exp < Date.now()) return sendJson(res, 200, { state: 'expired' });
+    if (p.state !== 'approved') return sendJson(res, 200, { state: 'waiting' });
+    PAIRS.delete(p.id); PAIRCODES.delete(p.code);                       // a code works once
+    const m = BYFP.get(p.fp);
+    if (!m || m.paused || Date.now() > expOf(m) || (m.epoch | 0) !== (p.epoch | 0)) return sendJson(res, 200, { state: 'expired' });
+    const ss = startSession(req, m);
+    if (ss.error) return sendJson(res, 200, { state: 'devices', error: ss.error });
+    console.log('[access] TV paired member=' + m.name + ' device=' + ss.device.slice(0, 4));
+    return sendJson(res, 200, { state: 'ok' }, { 'Set-Cookie': ss.cookie });
+  }
+  return fail(res, 404, 'Not found');
+}
+
+/* ---------- My access page + continue on another device ---------- */
+const HAND = new Map();   // token -> { fp, data, exp }
+setInterval(() => { const now = Date.now(); for (const [k, v] of HAND) if (v.exp < now) HAND.delete(k); }, 60000).unref();
+function meInfo(w) {
+  const e = w.entry, devs = DEVICES.get(e.fp) || new Map(); pruneDevices(devs);
+  const list = [...devs.entries()].map(([id, t]) => { const mt = DEVMETA.get(id) || {}; return { id, label: mt.label || 'Device', last: t, first: mt.first || null, current: id === w.device }; }).sort((a, b) => (b.current - a.current) || (b.last - a.last));
+  return { name: e.name, expires: e.expires, limit: e.devices, screens: e.screens, usage: usageOf(e), devices: list, now: Date.now() };
+}
+async function handleMe(req, res, u, w) {
+  const p = u.pathname;
+  if (req.method !== 'GET') { const site = req.headers['sec-fetch-site']; if ((site && site !== 'same-origin') || req.headers['x-me'] !== '1') return fail(res, 403, 'Not allowed'); }
+  const ip = clientIp(req), now = Date.now();
+  const bad = () => { let t = pairTries.get(ip); if (!t || t.reset < now) { t = { n: 0, reset: now + 15 * 60000 }; pairTries.set(ip, t); } t.n++; };
+  const blocked = () => { const t = pairTries.get(ip); return t && t.reset >= now && t.n >= 12; };
+  try {
+    if (p === '/me/api' && req.method === 'GET') return sendJson(res, 200, meInfo(w));
+    if (p === '/me/api/device/remove' && req.method === 'POST') {
+      const id = String(JSON.parse(await readBody(req) || '{}').id || '');
+      if (!/^[a-f0-9]{16}$/.test(id)) throw new Error('Bad device');
+      const devs = DEVICES.get(w.entry.fp); if (!devs || !devs.has(id)) throw new Error('That device is not on the list any more');
+      devs.delete(id); DEVMETA.delete(id); const rv = w.entry.revoked || (w.entry.revoked = []); rv.push(id); if (rv.length > 100) rv.shift();
+      killDevice(w.entry.fp, id); saveStore(); console.log('[access] ' + w.entry.name + ' removed a device');
+      return sendJson(res, 200, { ok: true, self: id === w.device });
+    }
+    if ((p === '/me/api/pair/lookup' || p === '/me/api/pair/approve') && req.method === 'POST') {
+      if (blocked()) return sendJson(res, 429, { error: 'Too many wrong codes. Try again in a few minutes.' });
+      const pr = pairFromCode(JSON.parse(await readBody(req) || '{}').code);
+      if (!pr || pr.state === 'approved') { bad(); throw new Error('That code was not found. It may have expired. Ask the TV for a new one.'); }
+      if (p.endsWith('lookup')) return sendJson(res, 200, { ok: true, label: pr.label, age: Math.round((now - pr.created) / 1000) });
+      const devs = DEVICES.get(w.entry.fp) || new Map(); pruneDevices(devs);
+      if (devs.size >= w.entry.devices) throw new Error('Your code is already on its limit of ' + w.entry.devices + ' device' + (w.entry.devices > 1 ? 's' : '') + '. Remove one above first.');
+      pr.state = 'approved'; pr.fp = w.entry.fp; pr.epoch = w.entry.epoch | 0;
+      console.log('[access] ' + w.entry.name + ' approved a TV'); return sendJson(res, 200, { ok: true });
+    }
+    if (p === '/me/api/handoff' && req.method === 'POST') {
+      const b = JSON.parse(await readBody(req) || '{}');
+      if (!['live', 'movie', 'episode'].includes(b.kind)) throw new Error('Bad request');
+      if (!/^[A-Za-z0-9_-]{1,40}$/.test(String(b.id || '')) || !/^[a-z0-9]{2,5}$/.test(String(b.ext || ''))) throw new Error('This title cannot be sent. Handoff works with Xtream logins.');
+      const data = { kind: b.kind, id: String(b.id), ext: String(b.ext), name: String(b.name || '').slice(0, 120), series: String(b.series || '').slice(0, 120), pos: Math.max(0, Math.min(864000, Math.floor(+b.pos || 0))) };
+      const mine = [...HAND.entries()].filter(([, v]) => v.fp === w.entry.fp); if (mine.length >= 20) HAND.delete(mine[0][0]);
+      const token = crypto.randomBytes(12).toString('base64url'); HAND.set(token, { fp: w.entry.fp, data, exp: now + 15 * 60000 });
+      return sendJson(res, 200, { ok: true, token, path: '/h/' + token, ttl: 900 });
+    }
+    const hm = /^\/me\/api\/handoff\/([A-Za-z0-9_-]{6,40})$/.exec(p);
+    if (hm && req.method === 'GET') {
+      const v = HAND.get(hm[1]); if (!v || v.exp < now || v.fp !== w.entry.fp) return sendJson(res, 404, { error: 'This link has expired, or it belongs to another member.' });
+      return sendJson(res, 200, { ok: true, ...v.data });
+    }
+    return sendJson(res, 404, { error: 'Not found' });
+  } catch (e) { return sendJson(res, 400, { error: e.message || 'Bad request' }); }
+}
+function staticText(key, text) {           // like staticPage, for pages kept inside this file
+  let c = STATIC.get(key);
+  if (!c) { const buf = Buffer.from(text); c = { mtime: 0, raw: buf, gz: zlib.gzipSync(buf, { level: 9 }), br: zlib.brotliCompressSync(buf, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 9 } }), etag: 'W/"' + crypto.createHash('sha1').update(buf).digest('hex').slice(0, 16) + '"' }; STATIC.set(key, c); }
+  return c;
+}
+
+/* ---------- admin ---------- */
+const adminHash = ADMIN_PASSWORD ? crypto.createHash('sha256').update(ADMIN_PASSWORD).digest() : null;
+const adminOk = req => { const p = verify(cookieOf(req, 'mmn_admin')); return !!(p && p.a === 1 && p.x > Date.now()); };
+function insights(days) {
+  days = [7, 30, 60].includes(days) ? days : 30;
+  const now = Date.now(), keys = []; for (let i = days - 1; i >= 0; i--) keys.push(istDay(now - i * 86400000));
+  const today = istDay(now), mon = today.slice(0, 7);
+  const daily = keys.map(d => ({ d, mb: Math.round(STORE.daily[d] || 0), peak: STORE.peak[d] || 0 }));
+  const hourly = new Array(24).fill(0); let hourDays = 0;
+  for (const d of keys) { const H = STORE.hourly[d]; if (H) { hourDays++; for (let h = 0; h < 24; h++) hourly[h] += H[h] || 0; } }
+  const T = new Map();
+  for (const d of keys) { const D = STORE.titles[d]; if (!D) continue; for (const [key, v] of Object.entries(D)) { const i = key.indexOf('|'), e = T.get(key) || { k: key.slice(0, i), name: key.slice(i + 1), views: 0, mb: 0 }; e.views += v[0] || 0; e.mb += v[1] || 0; T.set(key, e); } }
+  const titles = [...T.values()].map(e => ({ ...e, mb: Math.round(e.mb) }));
+  const topMb = titles.slice().sort((a, b) => b.mb - a.mb).slice(0, 15), topViews = titles.slice().sort((a, b) => b.views - a.views || b.mb - a.mb).slice(0, 15);
+  const members = STORE.members.map(m => { const u = STORE.usage[m.id] || {}; let mb = 0; for (const d of keys) mb += u[d] || 0; return { name: m.name, mb: Math.round(mb) }; }).filter(x => x.mb > 0).sort((a, b) => b.mb - a.mb).slice(0, 8);
+  const cut = now - 14 * 86400000;
+  const inactive = STORE.members.filter(m => !m.paused && expOf(m) > now && (!m.lastSeenAt || m.lastSeenAt < cut))
+    .map(m => ({ name: m.name, days: m.lastSeenAt ? Math.floor((now - m.lastSeenAt) / 86400000) : null, expires: m.expires }))
+    .sort((a, b) => (b.days == null ? 9999 : b.days) - (a.days == null ? 9999 : a.days)).slice(0, 20);
+  let month = 0; for (const [d, v] of Object.entries(STORE.daily)) if (d.startsWith(mon)) month += v;
+  const ist = new Date(now + 19800000), elapsed = (+today.slice(8) - 1) + (ist.getUTCHours() * 60 + ist.getUTCMinutes()) / 1440, dim = new Date(+today.slice(0, 4), +today.slice(5, 7), 0).getDate();
+  return { days, now, daily, hourly: hourly.map(Math.round), hourDays, topMb, topViews, members, inactive, titlesTracked: titles.length,
+    totals: { today: Math.round(STORE.daily[today] || 0), month: Math.round(month), projected: elapsed >= 0.5 ? Math.round(month / elapsed * dim) : null, daysInMonth: dim } };
+}
+function memberView(m) {
+  const devs = DEVICES.get(m.fp); if (devs) pruneDevices(devs);
+  const st = STREAMS.get(m.fp); let watching = 0; if (st) for (const c of st.values()) if (c > 0) watching++;
+  let last = m.lastSeenAt || 0; if (devs) for (const t of devs.values()) last = Math.max(last, t);
+  return { id: m.id, name: m.name, code: m.code, expires: m.expires, expiresDate: m.expires == null ? '' : istDay(m.expires), paused: m.paused, devices: m.devices, screens: m.screens, note: m.note,
+    createdAt: m.createdAt, devicesUsed: devs ? devs.size : 0, watching, lastSeen: last || null, usage: usageOf(m) };
+}
+function applyFields(m, b) {
+  if ('name' in b) { const n = String(b.name || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 60); if (!n) throw new Error('Please enter a name'); m.name = n; }
+  if ('expires' in b) { if (b.expires === '' || b.expires == null) m.expires = null; else { const t = parseExpiry(String(b.expires)); if (Number.isNaN(t)) throw new Error('Cannot read that date'); m.expires = t; } }
+  if ('devices' in b) { const d = +b.devices; if (!(d >= 1 && d <= 20)) throw new Error('Devices must be between 1 and 20'); m.devices = Math.floor(d); }
+  if ('screens' in b) { const d = +b.screens; if (!(d >= 1 && d <= 10)) throw new Error('"At once" must be between 1 and 10'); m.screens = Math.floor(d); }
+  if ('paused' in b) m.paused = !!b.paused;
+  if ('note' in b) m.note = String(b.note || '').slice(0, 200);
+  if ('code' in b && String(b.code || '').trim()) {
+    const c = String(b.code).toUpperCase().replace(/[^A-Z0-9-]/g, ''), n = normCode(c);
+    if (n.length < 8 || n.length > 32) throw new Error('A code needs 8 to 32 letters or numbers');
+    if (STORE.members.some(x => x !== m && normCode(x.code) === n)) throw new Error('Another member already has that code');
+    m.code = c;
+  }
+}
+function dropSessions(fp) { DEVICES.delete(fp); killMember(fp); }
+async function handleAdmin(req, res, u) {
+  if (!adminHash) return fail(res, 404, 'Admin is off. Set ADMIN_PASSWORD to turn it on.');
+  const p = u.pathname;
+  if (p === '/admin' || p === '/admin/') {
+    if (req.method !== 'GET') return fail(res, 405, 'GET only');
+    try { return sendStatic(req, res, staticPage('admin.html'), 'text/html; charset=utf-8'); } catch { return fail(res, 500, 'admin.html is missing from the server files'); }
+  }
+  const site = req.headers['sec-fetch-site'];
+  if (req.method !== 'GET' && ((site && site !== 'same-origin') || req.headers['x-admin'] !== '1')) return fail(res, 403, 'Not allowed');
+  if (p === '/admin/login' && req.method === 'POST') {
+    const ip = clientIp(req), now = Date.now();
+    let t = atries.get(ip); if (!t || t.reset < now) { t = { n: 0, reset: now + 15 * 60000 }; atries.set(ip, t); }
+    if (t.n >= 5) return sendJson(res, 429, { error: 'Too many wrong attempts. Try again in a few minutes.' });
+    let pw = ''; try { pw = JSON.parse(await readBody(req)).password || ''; } catch { return sendJson(res, 400, { error: 'Bad request' }); }
+    if (!crypto.timingSafeEqual(crypto.createHash('sha256').update(String(pw)).digest(), adminHash)) { t.n++; console.log('[admin] wrong password from ' + ip); return sendJson(res, 401, { error: 'Wrong password.' }); }
+    console.log('[admin] login from ' + ip);
+    return sendJson(res, 200, { ok: true }, { 'Set-Cookie': setCookie(req, 'mmn_admin', sign({ a: 1, x: Date.now() + 12 * 3600000 }), 12 * 3600, '/admin', true) });
+  }
+  if (p === '/admin/logout') return sendJson(res, 200, { ok: true }, { 'Set-Cookie': setCookie(req, 'mmn_admin', '', 0, '/admin', true) });
+  if (!adminOk(req)) return sendJson(res, 401, { error: 'login' });
+  try {
+    if (p === '/admin/api/state' && req.method === 'GET') {
+      return sendJson(res, 200, { now: Date.now(), storage: { persistent: storeInfo.persistent, mounted: storeInfo.mounted, error: storeInfo.error, dir: storeInfo.dir, wantsDisk: !DATA_DIR }, members: STORE.members.map(memberView) });
+    }
+    if (p === '/admin/api/backup' && req.method === 'GET') {
+      const data = { version: 1, exportedAt: new Date().toISOString(), members: STORE.members.map(m => clean(m)), usage: STORE.usage, daily: STORE.daily, hourly: STORE.hourly, titles: STORE.titles, peak: STORE.peak };
+      const body = Buffer.from(JSON.stringify(data, null, 1));
+      res.writeHead(200, { ...SEC, 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Content-Disposition': 'attachment; filename="mmn-members-' + istDay() + '.json"', 'Content-Length': body.length });
+      return res.end(body);
+    }
+    if (p === '/admin/api/restore' && req.method === 'POST') {
+      let j; try { j = JSON.parse(await readBody(req, 16 * 1048576)); } catch { throw new Error('That file is too big or is not a valid backup.'); }
+      if (!j || !Array.isArray(j.members)) throw new Error('That file is not an MMN backup.');
+      const seen = new Set(), ids = new Set(), list = [];
+      for (const raw of j.members.slice(0, 500)) {
+        const m = clean(raw), n = normCode(m.code);
+        if (!m.name || n.length < 8 || seen.has(n)) continue;
+        if (!/^[a-f0-9]{8}$/.test(m.id) || ids.has(m.id)) m.id = newId();
+        seen.add(n); ids.add(m.id); list.push(m);
+      }
+      if (!list.length) throw new Error('No usable members found in that file.');
+      const obj = x => x && typeof x === 'object' && !Array.isArray(x) ? x : {};
+      try { if (storeInfo.persistent && fs.existsSync(STORE_FILE)) fs.copyFileSync(STORE_FILE, STORE_FILE + '.bak'); } catch {}
+      const keep = new Set(list.map(m => fpOf(m.code)));
+      for (const old of STORE.members) if (!keep.has(old.fp)) dropSessions(old.fp);
+      STORE = { members: list, usage: obj(j.usage), daily: obj(j.daily), hourly: obj(j.hourly), titles: obj(j.titles), peak: obj(j.peak) };
+      rebuild(); const saved = saveStore();
+      console.log('[admin] restored ' + list.length + ' member(s) from a backup');
+      return sendJson(res, 200, { ok: true, saved, count: list.length, skipped: j.members.length - list.length });
+    }
+    if (p === '/admin/api/insights' && req.method === 'GET') return sendJson(res, 200, insights(+u.searchParams.get('days') || 30));
+    if (p === '/admin/api/members' && req.method === 'POST') {
+      const b = JSON.parse(await readBody(req) || '{}');
+      if (STORE.members.length >= 500) throw new Error('Member limit reached (500)');
+      const m = clean({ name: 'x', code: genCode(), devices: DEFAULT_DEVICES, screens: 1 }); m.name = '';
+      applyFields(m, { devices: DEFAULT_DEVICES, screens: 1, ...b });
+      if (!m.name) throw new Error('Please enter a name');
+      STORE.members.push(m); rebuild(); const saved = saveStore();
+      console.log('[admin] added member ' + m.name);
+      return sendJson(res, 200, { ok: true, saved, member: memberView(m) });
+    }
+    const mm = /^\/admin\/api\/members\/([a-f0-9]{8})(?:\/(newcode|signout))?$/.exec(p);
+    if (mm) {
+      const m = STORE.members.find(x => x.id === mm[1]); if (!m) return sendJson(res, 404, { error: 'Member not found' });
+      const act = mm[2], oldFp = m.fp;
+      if (req.method === 'DELETE' && !act) {
+        dropSessions(m.fp); STORE.members = STORE.members.filter(x => x !== m); delete STORE.usage[m.id]; rebuild(); const saved = saveStore();
+        console.log('[admin] removed member ' + m.name); return sendJson(res, 200, { ok: true, saved });
+      }
+      if (req.method === 'POST' && act === 'newcode') {
+        m.code = genCode(); dropSessions(oldFp); m.epoch++; rebuild(); const saved = saveStore();
+        console.log('[admin] new code for ' + m.name); return sendJson(res, 200, { ok: true, saved, member: memberView(m) });
+      }
+      if (req.method === 'POST' && act === 'signout') {
+        m.epoch++; dropSessions(m.fp); const saved = saveStore();
+        console.log('[admin] signed out all devices of ' + m.name); return sendJson(res, 200, { ok: true, saved, member: memberView(m) });
+      }
+      if (req.method === 'PUT' && !act) {
+        const b = JSON.parse(await readBody(req) || '{}'), before = { code: m.code, paused: m.paused, expires: m.expires };
+        applyFields(m, b);
+        if (m.code !== before.code) { dropSessions(oldFp); m.epoch++; }
+        rebuild(); if ((m.paused && !before.paused) || (expOf(m) < Date.now())) killMember(m.fp);
+        const saved = saveStore(); console.log('[admin] updated member ' + m.name);
+        return sendJson(res, 200, { ok: true, saved, member: memberView(m) });
+      }
+    }
+    return sendJson(res, 404, { error: 'Not found' });
+  } catch (e) { return sendJson(res, 400, { error: e.message || 'Bad request' }); }
+}
+loadStore();
+console.log('[access] ' + (gateOn() ? 'access codes are ON: ' + STORE.members.length + ' member(s)' : 'access codes are OFF (no ADMIN_PASSWORD and no members)'));
+if (ADMIN_PASSWORD) console.log('[admin] admin page is ON at /admin · saved on disk: ' + (storeInfo.persistent ? 'yes' + (storeInfo.mounted ? '' : ' (WARNING: ' + DATA_DIR + ' does not look like a separate disk, so it may be wiped on deploy)') : 'NO, members will be lost on restart. Attach a Render Disk and set DATA_DIR'));
+if (gateOn() && !process.env.SESSION_SECRET) console.log('[access] WARNING: SESSION_SECRET is not set, so everyone is signed out whenever the server restarts.');
+
+/* Any unexpected error is logged and answered with a 500 instead of crashing the whole server (a crash shows up as 502 for everyone). */
+process.on('unhandledRejection', e => console.log('[error] unhandled: ' + (e && e.stack || e)));
+process.on('uncaughtException', e => console.log('[error] uncaught: ' + (e && e.stack || e)));
+const MANIFEST = JSON.stringify({ name: 'MMN', short_name: 'MMN', description: 'Your IPTV playlists in any browser', start_url: '/app', scope: '/', display: 'standalone', background_color: '#0b1020', theme_color: '#0b1020',
+  icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' }, { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] });
+const ICONS = { '/icon-192.png': Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAACy0lEQVR42u3dIU5rQRSA4a4AhcJhkAg0IViChi6gDkPQJASPZhNsglWwCTYBN7kJnjPT6ZmZL/nlU/TLeeWccrt5e/6Rwm38CASQABJAAkgCSAAJIAEkASSABJAAkgASQAJIAEkACSABJIAEkASQABJAAkgCSAAJIAEkASSABJAAkgASQAJIAAkgCSABJIAEkASQABJAAkgCSAAJIAEkASSA/tfL47dXGqB4u+3n+dkDRgDFAR0fXS/d3354yQGKA1o6Pbl72n154QEKAlq7uXr32gMUB2QUAVQK6G8UeXMNUBzQOoqWf4ACQEFAa5cXr0YRQHFARhFApYDWrBwBKgJk5QhQBUBGEUClgIwigCoAsnIEqBSQ6wdAFQAZRQDVyfUDoAqjyMoRoNJcPwAyigA6KCArR4CqNefKESCjCKA0gCYcRQDt6831JCtHgPbYDNcPgIwigBIDGv76AVC7UTTkyhGgpo13/QDIKAKoK0CDrRwBOmQDrBwBMooA6hlQ76MIoERvrntcOQKUq+6uHwAZRQCNBaiv6wdAqUdR/pUjQNlLfv0AyCgCCCCAAPJfGEDeRAPk13iALBIBcspwygDIMRUgH+cAyAfKAPKRVoAA8qF6gPxZD0DuEgD502aAPFwBIIA83gUgdwmAkgLyiDuAPGQToOaAPOYXIIMHoOaAfNUBQNaDADUH5OueADJ4AGoOyFdeAmQ9CFBzQL72GyCDB6DmgOZcDwJUAdDM60GASgEZPAAFARk8AAUBWQ8CFAfkLgFQEJDBA1AckLsEQEFA1oMAxQG5SwAUBGTwABQHZD0IUBCQ9SBA8dABSAAJIAkgASSABJAEkAASQAJIAEkACSABJIAkgASQABJAEkACSAAJIAkgASSABJAAkgASQAJIAEkACSABJIAkgASQABJAEkACSAAJIAHkpyCABJAAEkASQAJIAGmCfgFQZi0WfNKpHgAAAABJRU5ErkJggg==', 'base64'), '/icon-512.png': Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAJFklEQVR42u3dIU6jURSA0a4AhcJhkIhqQmoJGrqAupqmugnBo9lEN9FVdBNsAl7ykq6gCeI7yVEj/5D53p2Ze2fxdfgFIGjhEwAIAAACAIAAACAAAAgAAAIAgAAAIAAACAAAAgCAAAAgAAAIAAACAIAAACAAAAgAAAIAgAAAIAAACAAAAgCAAAAIAAACAIAAACAAAAgAAAIAgAAAIAAACAAAAgCAAAAgAAAIAAACAIAAACAAAAgAAAIAgAAAIAAACAAAAgCAAAAIgK8AIAAACAAAAgCAAAAgAAAIAAACAIAAACAAAAgAAAIAgAAAIAAACAAAAgCAAAAgAAAIAAACAIAAACAAAAgAAAIAIAAACAAAAgCAAAAgAAAIAAACAIAAACAAAAgAAAIAgAAAIAAACAAAAgCAAAAgAAAIAAACAIAAACAAAAgAAAIAIAC+AoAAACAAAAgAAAIAgAAAIAAACAAAAgCAAAAgAAAIAAACAIAAACAAAAgAAAIAgAAAIAAACAAAAgCAAAAgAAAIAIAAACAAAAgAAAIAgAAAIAAACAAAAgCAAAAgAAAIAAACAIAAACAAAAgAAAIAgAAAIAAACAAAAgCAAAAgAAAIAIAAACAAcH37zXnwHUAAyNmsT7c3q5fnb58CBIBiAIb7uzejAAgAxQBMYxT42P34LCAA5AIwR4Hxi74MCAC5AExPy0+jAAgAxQAYBUAA6AZgenzYGgVAACgGYHp/PfpWIAAUA2AUAAGgGwCjAAgA6QBYGQMBoBuAy8qYrwcCQDEARgEQALoBcD0CBIB0AKyMgQDQDYDrESAApANgFAABoBsAK2MgAKQDYGUMBIB0AIwCIAB0A2AUAAEgHQArYyAAdAPgegQIAOkAGAVAAOgGwPUIEADSAbAyBgJANwCuR4AAkA6AUQAEgG4ArIyBAJAOgJUxEADSATAKgADQDYBRAASAdACsjIEA0A2A6xEIgK9AOgBGAQQAugFwPQIBgHQArIwhANANgOsRCACkA2AUQACgGwArYwgApANgZQwBgHQAjAIIAHQDYBRAACAdACtjCAB0A+B6BAIA6QAYBRAA6AbA9QgEANIBsDKGAEA3AK5HIACQDoBRAAGAbgCsjCEAkA6AlTEEANIBMAogANANgFEAAYB0AKyMIQAIwCrO9QgEAAEwCviRQAAQgOoo4C+HEQAEoDsKWBlDABCALtcjEAAEwCjghwQBQACSrIwhAAhAmpUxBAABMAr4mUEAEACjAAgAAmBlDAQAAXA9AgQAATAKgAAgAK5HgAAgAFbGQAAQANcjQAAQAKMACAACYGUMBAABsDKGAIAAGAUQABAAowACAAJgZQwBAAFwPQIBAAEwCiAAIACuRyAAIABWxhAAEADXIxAAEACjAAKAAGBlDAFAALAyhgAgABgFEAAEAKMAAoAAYGUMAUAAcD0CAUAAMAogAAgArkcgAAgAVsYQAAQA1yMQAAQAowACgABgZQwBQACwMoYAIAAYBQTAV0AAMAoIAAgAVsYEAAQA1yMEAAQAo4AAgADgeoQAgABgZUwAQABcjzAKCAAIgFEAAQABsDKGACAAfnO0MoYAIAAYBRAABACjAAKAAGBlDAFAAHA9AgFAADAKIAAIAAKAACAA+CMgBAABwMMfAUAA8M9AEQAEAItgCAACgIc/AoAA4OGPACAAOAeNACAA+A9hBAAEAA9/AQABwH8KLwAgAFjvEgAQANx1EAAQAA9/BAAEwHoXAgACYL0LAQAB8PBHAEAAPPwRAAQA610IAAKAuw4IAAKAhz8CgADgrgMCgABgvQsBQABw1wEBQADw8EcAEACsdyEACADWuxAABAAPfwQAAcDDHwFAAKx3We9CABAAdx1AABAAD38EwFdAANx1QABAAKx3IQAgAO46IAAgAB7+CAAIgPUuBAAEwHoXAgAC4OGPAIAAePgjACAA1rsQAATA793uOiAACAAe/ggAAoC7DggAAoD1LgQAAcBdBwQAAfDwBwFAAKx3gQAgANa7QAAQAA9/EAAEwMMfBAABsN4FAoAAuOsAAoAAePiDACAA7jqAACAA1rsQABAAdx0QABAAD38EAATAehcCAAJgvQsBAAHw8EcAQAA8/BEASAfAehcCAMUAuOuAAEAuAB7+CAAUA+CuAwIAuQBY70IAoBgAdx0QAMgFwMMfAYBiAKx3IQCQC4D1LgQAigHw8EcAIBcAD38EAHIBsN6FAEAxAO46IACQC4CHPwIAxQC464AAQC4A1rsQACgGwF0HBAByAfDwRwB8BYoBsN4FAkAuANa7QAAoBsDDHwSAXAA8/EEAyAXAehcIAMUAuOsAAkAuAB7+IAAUA+CuAwgAuQBY7wIBoBgAdx1AAMgFwMMfBIBiAKx3gQCQC4D1LhAAigHw8AcBIBcAD38QAHIBsN4FAkAxAO46gACQC4CHPwgAxQC46wACQC4A1rtAACgGwF0HEAByAfDwBwGgGADrXSAA5AJgvQsEgGIAPPxBAMgFwMMfBIBcAKx3gQBQDIC7DiAA5ALg4Q8CQDEA7jqAAJALgPUuEACKAXDXAQSAnPHq9/AHAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAEwFcAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAEABfAUAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAOD//AGhm93Lop8pQwAAAABJRU5ErkJggg==', 'base64') };
+const server = http.createServer((req, res) => {
+  handle(req, res).catch(e => {
+    console.log('[error] ' + req.method + ' ' + String(req.url).split('?')[0] + ': ' + (e && e.stack || e));
+    try { if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain' }); res.end('Server error'); } catch {}
+  });
 });
-/* ---------- Sections (Live TV, Movies, Series, Sports) ---------- */
-const TN={live:'Live TV',movies:'Movies',series:'Series',sports:'Sports'};
-const SPORT_G=/sport|football|soccer|cricket|nba|nfl|nhl|mlb|ufc|wwe|boxing|tennis|golf|\bf1\b|formula|racing|motogp|fight|wrestling/i;
-const SPORT_N=/\b(sports?|espn|bein|dazn|eurosport|ufc|wwe)\b/i;
-const isSport=c=>SPORT_G.test(c.group)||SPORT_N.test(c.name);
-function classify(c){const g=c.group||'';if(/movie|film|vod|cinema/i.test(g))return'movies';if(/series|season|episode/i.test(g))return'series';return'live'}
-const arr=x=>Array.isArray(x)?x:[];
-const catMap=a=>{const m={};arr(a).forEach(c=>m[c.category_id]=c.category_name);return m};
-async function getJson(url){
- const r=await fetch(px(url));
- if(!r.ok)throw new Error('Server answered HTTP '+r.status);
- return r.json();
-}
-async function fetchSection(tab){
- const A=acct,api=A.api,pre=A.base,cr=A.eu+'/'+A.ep+'/';
- if(A.cache[tab])return A.cache[tab];
- let out;
- if(tab==='sports')out=(await fetchSection('live')).filter(isSport);
- else if(tab==='live'){
-  const [c,st]=await Promise.all([getJson(api+'&action=get_live_categories'),getJson(api+'&action=get_live_streams')]);const cm=catMap(c);
-  out=arr(st).map(x=>({name:x.name||'Untitled',logo:x.stream_icon||'',group:cm[x.category_id]||'Other',kind:'live',url:pre+'/live/'+cr+x.stream_id+'.'+A.fmt}));
- }else if(tab==='movies'){
-  const [c,st]=await Promise.all([getJson(api+'&action=get_vod_categories'),getJson(api+'&action=get_vod_streams')]);const cm=catMap(c);
-  out=arr(st).sort((a,b)=>(+b.added||0)-(+a.added||0)).map(x=>({name:x.name||'Untitled',logo:x.stream_icon||'',group:cm[x.category_id]||'Other',kind:'vod',url:pre+'/movie/'+cr+x.stream_id+'.'+(x.container_extension||'mp4')}));
- }else{
-  const [c,st]=await Promise.all([getJson(api+'&action=get_series_categories'),getJson(api+'&action=get_series')]);const cm=catMap(c);
-  out=arr(st).sort((a,b)=>(+b.last_modified||0)-(+a.last_modified||0)).map(x=>({name:x.name||'Untitled',logo:x.cover||'',group:cm[x.category_id]||'Other',kind:'series',series_id:x.series_id,url:'series:'+x.series_id}));
- }
- return A.cache[tab]=out;
-}
-async function showSection(tab){
- const id=++loadId;
- stack=[];mode='';gsaved=null;gsec='';gbusy++;$('back').hidden=true;$('q').value='';
- const tb=[...$('tabs').children];
- $('tabs').hidden=false;tb.forEach(b=>{b.classList.toggle('on',b.dataset.t===tab);b.setAttribute('aria-selected',b.dataset.t===tab)});
- if(!acct){
-  const n={live:0,movies:0,series:0,sports:0};
-  m3u.forEach(c=>{n[c.sec]++;if(c.sec==='live'&&isSport(c))n.sports++});
-  tb.forEach(b=>b.hidden=!n[b.dataset.t]);$('scope').hidden=tb.filter(b=>!b.hidden).length<2;scopeUI();
-  setChannels(m3u.filter(c=>tab==='sports'?(c.sec==='live'&&isSport(c)):c.sec===tab),tab);return;
- }
- tb.forEach(b=>b.hidden=false);$('scope').hidden=false;scopeUI();
- status('Loading '+TN[tab]+'…');if(!acct.cache[tab])skel();
- try{
-  const out=await fetchSection(tab);
-  if(id!==loadId)return;
-  status('');setChannels(out,tab);
- }catch(e){if(id===loadId){status('');list.innerHTML='';const em=$('empty');em.style.display='block';em.innerHTML='<p>Could not load '+TN[tab]+'. '+esc(e.message)+'</p><button class="pri" id="retry">Try again</button>';$('retry').onclick=()=>showSection(tab)}}
-}
-$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)showSection(b.dataset.t)};
-async function openSeries(c){
- status('Loading episodes…');
- try{
-  const d=await getJson(acct.api+'&action=get_series_info&series_id='+encodeURIComponent(c.series_id));
-  const eps=[];
-  Object.entries(d.episodes||{}).forEach(([sn,list])=>arr(list).forEach(e=>eps.push({
-   s:+sn||0,e:+e.episode_num||0,name:'S'+sn+' E'+(e.episode_num||'?')+' · '+(e.title||'Episode'),
-   logo:(e.info&&e.info.movie_image)||c.logo,group:'Season '+sn,kind:'episode',series:c.name,
-   url:acct.base+'/series/'+acct.eu+'/'+acct.ep+'/'+e.id+'.'+(e.container_extension||'mp4')})));
-  if(!eps.length)throw new Error('No episodes found for this series.');
-  eps.sort((a,b)=>a.s-b.s||a.e-b.e);
-  stack.push({list:channels,tab:curTab,g:mode==='gsearch',q:$('q').value});mode='episodes';
-  $('back').hidden=false;$('q').value='';status('');
-  setChannels(eps,curTab);$('sub').textContent=c.name;
- }catch(e){status(e.message,'err')}
-}
-function showRecent(){
- const items=histFor(curTab);
- if(!items.length){status('Nothing watched yet in '+TN[curTab]+' on this device.');setTimeout(()=>status(''),3000);return}
- stack.push({list:channels,tab:curTab});mode='recent';
- $('back').hidden=false;$('q').value='';
- setChannels(items,curTab);$('sub').textContent='Recently watched';
-}
-$('back').onclick=()=>{
- const p=stack.pop();if(!p)return;
- if(p.g&&!stack.length){mode='gsearch';$('back').hidden=true;$('q').value=p.q;channels=p.list;cur=-1;limit=300;gridMode=false;curTab='all';render();return}
- mode=stack.length?'episodes':'';$('back').hidden=!stack.length;$('q').value='';
- setChannels(p.list,p.tab);
-};
+async function handle(req, res) {
+  const u = new URL(req.url, 'http://localhost');
+  if (u.pathname.startsWith('/_src/') && /^(::1|::ffff:127\.0\.0\.1|127\.0\.0\.1)$/.test(req.socket.remoteAddress)) return serveSrc(req, res, SRC.get(u.pathname.slice(6)));
+  if (u.pathname === '/healthz') return fail(res, 200, 'ok');
+  if (u.pathname === '/' || u.pathname === '/index.html') {
+    try { return sendStatic(req, res, staticPage('landing.html'), 'text/html; charset=utf-8'); } catch { return fail(res, 500, 'landing.html not found'); }
+  }
+  if (u.pathname === '/manifest.webmanifest') { res.writeHead(200, { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' }); return res.end(MANIFEST); }
+  if (ICONS[u.pathname]) { res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800', 'X-Content-Type-Options': 'nosniff' }); return res.end(ICONS[u.pathname]); }
+  if (u.pathname === '/qr.js') { res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'public, max-age=86400', 'X-Content-Type-Options': 'nosniff' }); return res.end(QR_JS); }
+  if (u.pathname.startsWith('/pair/')) return handlePair(req, res, u);
+  if (!gateOn() && (u.pathname === '/me' || u.pathname.startsWith('/me/'))) { res.writeHead(302, { Location: '/app' }); return res.end(); }
+  if (u.pathname === '/admin' || u.pathname.startsWith('/admin/')) return handleAdmin(req, res, u);
+  if (u.pathname === '/gate') return handleGate(req, res, u);
+  if (u.pathname === '/logout') { res.writeHead(302, { Location: '/gate', 'Set-Cookie': setCookie(req, 'mmn_session', '', 0), 'Cache-Control': 'no-store' }); return res.end(); }
+  let who = null;
+  if (gateOn()) {
+    const isHand = /^\/h\/[A-Za-z0-9_-]{6,40}$/.test(u.pathname), isPage = u.pathname === '/app' || u.pathname === '/me' || isHand, isMeApi = u.pathname.startsWith('/me/api');
+    if (isPage || isMeApi || u.pathname === '/proxy' || u.pathname === '/diag' || u.pathname === '/session') {
+      const m = memberOf(req);
+      if (m.error) {
+        if (isPage) { res.writeHead(302, { Location: gateUrl(u.pathname === '/me' ? '/me' + u.search : u.pathname, m.error), 'Cache-Control': 'no-store' }); return res.end(); }
+        res.writeHead(401, { ...SEC, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+        return res.end(JSON.stringify({ error: m.error }));
+      }
+      who = m;
+      if (isMeApi) return handleMe(req, res, u, m);
+      if (u.pathname === '/me') return sendStatic(req, res, staticText('me.html', ME_HTML), 'text/html; charset=utf-8');
+    }
+  } else if (!authed(req)) { res.writeHead(401, { ...SEC, 'WWW-Authenticate': 'Basic realm="IPTV Player"' }); return res.end('Password required'); }
+  if (u.pathname === '/session') {
+    res.writeHead(200, { ...SEC, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    return res.end(JSON.stringify(who ? { name: who.entry.name, expires: expOf(who.entry) === Infinity ? null : expOf(who.entry) } : { name: '', expires: null }));
+  }
 
-/* ---------- Xtream Codes ---------- */
-const xm=(t,err)=>{const e=$('xmsg');e.textContent=t;e.style.color=err?'var(--err)':'var(--dim)'};
-$('xt').onclick=()=>{
- try{const s=JSON.parse(localStorage.getItem('iptv_xt')||'null');if(s){$('xs').value=s.s;$('xu').value=s.u;$('xp').value=s.p;$('xfmt').value=s.f||'m3u8'}}catch(e){}
- xm('');$('xdlg').showModal();
-};
-$('xgo').onclick=async()=>{
- let s=$('xs').value.trim(),u=$('xu').value.trim(),p=$('xp').value.trim();
- const fmt=$('xfmt').value;
- if(!s||!u||!p){xm('Enter the server URL, username and password.',1);return}
- if(!/^https?:\/\//i.test(s))s='http://'+s;
- s=s.replace(/\/(player_api|get|c|portal|panel_api)\.php.*$/i,'').replace(/\/c\/?$/,'').replace(/\/+$/,'');
- const eu=encodeURIComponent(u),ep=encodeURIComponent(p);
- const api=s+'/player_api.php?username='+eu+'&password='+ep;
- $('xgo').disabled=true;xm('Connecting…');
- try{
-  const info=await getJson(api);
-  if(!info.user_info||String(info.user_info.auth)!=='1')throw new Error('Login failed. Check the username and password.');
-  const ui=info.user_info;
-  try{if($('xrem').checked)localStorage.setItem('iptv_xt',JSON.stringify({s,u,p,f:fmt}));else localStorage.removeItem('iptv_xt')}catch(e){}
-  acct={base:s,eu,ep,fmt,api,cache:{},user:ui};m3u=[];
-  $('xdlg').close();
-  const exp=ui.exp_date?new Date(ui.exp_date*1000).toLocaleDateString():'no expiry';
-  showSection('live').then(()=>{runHandoff()});
-  setTimeout(()=>{if(acct&&acct.user===ui&&!$('status').textContent)status('Signed in · '+ui.status+' · expires '+exp);setTimeout(()=>status(''),3500)},600);
- }catch(e){
-  const net=e instanceof TypeError;
-  const mixed=location.protocol==='https:'&&s.startsWith('http:');
-  xm(net?(mixed?'Blocked: this page is HTTPS but the server is HTTP. Use the proxy server (see setup notes).':'Could not reach the server. Run it through the proxy: start server.js (node server.js) and open http://localhost:8787 instead of this file.'):e.message,1);
- }finally{$('xgo').disabled=false}
-};
+  if (['/proxy', '/diag', '/tracks', '/remux', '/subs'].includes(u.pathname)) {
+    if (req.method !== 'GET') return fail(res, 405, 'GET only');
+    req.socket.setNoDelay(true);
+    const site = req.headers['sec-fetch-site'];
+    if (site && site !== 'same-origin') return fail(res, 403, 'Same-origin requests only');
+    const ip = clientIp(req), now = Date.now();
+    let h = hits.get(ip); if (!h || h.reset < now) { h = { n: 0, reset: now + 60000 }; hits.set(ip, h); }
+    if (++h.n > RATE) return fail(res, 429, 'Too many requests');
+    if ((conc.get(ip) || 0) >= MAX_CONC) return fail(res, 429, 'Too many open streams');
+    if (who && otherScreens(who) >= who.entry.screens) return fail(res, 429, 'This access code is already in use on another device');
+    const target = u.searchParams.get('u') || '';
+    const meta = { n: String(u.searchParams.get('n') || '').replace(/[\u0000-\u001f]/g, ' ').slice(0, 80), k: ['live', 'movie', 'episode'].includes(u.searchParams.get('k')) ? u.searchParams.get('k') : '' };
+    if ((u.pathname !== '/proxy' && u.pathname !== '/remux') || /player_api\.php/i.test(target) || !meta.k) meta.n = meta.k = '';
+    const ac = new AbortController();
+    conc.set(ip, (conc.get(ip) || 0) + 1);
+    if (who) { streamInc(who, res); if (meta.n) trackView(who, meta); }
+    let lastB = req.socket.bytesWritten, total = 0;
+    const sample = () => { const cur = req.socket.bytesWritten, d = cur - lastB; lastB = cur; if (d > 0) { total += d; if (who) account(who.entry, d / 1e6, meta); } };
+    if (who) METERS.add(sample);
+    let done = false;
+    const release = () => { if (!done) { done = true; const c = (conc.get(ip) || 1) - 1; c ? conc.set(ip, c) : conc.delete(ip); if (who) { streamDec(who, res); sample(); METERS.delete(sample); if (total >= 1e6) console.log('[usage] member=' + who.entry.name + ' MB=' + (total / 1e6).toFixed(1)); } } };
+    res.on('close', () => { ac.abort(); release(); });
+    if (u.pathname === '/subs') { res.writeHead(200, { ...SEC, 'Content-Type': 'text/vtt; charset=utf-8', 'Cache-Control': 'no-store' }); return res.end(SUBS.get(u.searchParams.get('id')) || ''); }
+    if (u.pathname === '/tracks' || u.pathname === '/remux') return audioRoute(u, res, target);
+    try {
+      const hd = { 'User-Agent': UA, Accept: '*/*' };
+      if (req.headers.range) hd.Range = req.headers.range;
+      const listAct = u.pathname === '/proxy' ? listActionOf(target) : '';
+      if (listAct) { const hit = listGet(target); if (hit) return sendList(req, res, hit); }
+      const r = await upstream(target, hd, ac.signal);
+      if (u.pathname === '/diag') {
+        const chunks = []; let n = 0;
+        await new Promise(done => {
+          r.on('data', c => { chunks.push(c); n += c.length; if (n >= 512) { r.destroy(); done(); } });
+          r.on('end', done); r.on('close', done); r.on('error', done);
+          setTimeout(done, 8000);
+        });
+        const b = Buffer.concat(chunks), head = b.slice(0, 20).toString('latin1');
+        const kind = b[0] === 0x47 ? 'MPEG-TS video' : head.startsWith('#EXTM3U') ? 'HLS/M3U playlist' : head.startsWith('FLV') ? 'FLV video'
+          : b.slice(4, 8).toString() === 'ftyp' ? 'MP4 video' : /^\s*</.test(head) ? 'HTML/XML page' : b.length ? 'unknown data' : 'empty';
+        const mask = x => x.replace(/(live|movie|series)\/[^\/\s]+\/[^\/\s]+\//g, '$1/***/***/');
+        const snippet = /HTML|M3U|unknown/.test(kind) ? mask(b.toString('utf8', 0, 200)) : '';
+        res.writeHead(200, { ...SEC, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+        return res.end(JSON.stringify({ status: r.statusCode, type: r.headers['content-type'] || '', kind, bytes: b.length, host: new URL(r.finalUrl).host, redirected: r.finalUrl !== target, snippet }));
+      }
+      const ct = r.headers['content-type'] || '';
+      if (listAct && r.statusCode === 200 && !r.headers['content-encoding'] && /json|text/i.test(ct)) {
+        const it = r[Symbol.asyncIterator](), chunks = []; let size = 0, streamed = null;
+        for (;;) {
+          const nx = await it.next(); if (nx.done) break;
+          size += nx.value.length;
+          if (!streamed && size > LIST_RAW_MAX) {            // too big to keep in memory: compress on the fly instead
+            const o = { ...SEC, 'Content-Type': ct, 'Cache-Control': 'no-store', Vary: 'Accept-Encoding' };
+            if (acceptsEnc(req, 'gzip')) { o['Content-Encoding'] = 'gzip'; streamed = zlib.createGzip({ level: 4 }); streamed.pipe(res); } else streamed = res;
+            res.writeHead(200, o); for (const c of chunks) streamed.write(c); chunks.length = 0;
+          }
+          if (streamed) { if (!streamed.write(nx.value)) await new Promise(rs => streamed.once('drain', rs)); } else chunks.push(nx.value);
+        }
+        if (streamed) { streamed.end(); return; }
+        const raw = Buffer.concat(chunks);
+        const gz = await new Promise(rs => zlib.gzip(raw, { level: 6 }, (e, b) => rs(e ? null : b)));
+        if (gz && raw.length > 2 && raw[0] === 0x5b) { const e = { ct: ct || 'application/json', gz, t: Date.now() }; listSet(target, e); return sendList(req, res, e); }
+        const o = { ...SEC, 'Content-Type': ct, 'Cache-Control': 'no-store', Vary: 'Accept-Encoding' };
+        if (gz && acceptsEnc(req, 'gzip')) { o['Content-Encoding'] = 'gzip'; o['Content-Length'] = gz.length; res.writeHead(200, o); return res.end(gz); }
+        o['Content-Length'] = raw.length; res.writeHead(200, o); return res.end(raw);
+      }
+      const looksPlaylist = /mpegurl/i.test(ct) || /\.m3u8?$/i.test(new URL(r.finalUrl).pathname);
+      if (looksPlaylist) {
+        // Peek at the first bytes: a real playlist starts with #EXTM3U. Some Xtream panels answer
+        // ".m3u8" with an endless MPEG-TS stream; buffering that would hang forever ("Connecting...").
+        const it = r[Symbol.asyncIterator]();
+        const first = await it.next();
+        const head = first.done ? Buffer.alloc(0) : first.value;
+        if (/^\uFEFF?\s*#EXTM3U/.test(head.toString('utf8', 0, 32))) {
+          const chunks = [head]; let size = head.length;
+          for (let n = await it.next(); !n.done; n = await it.next()) { size += n.value.length; if (size > MAX_PLAYLIST) { r.destroy(); return fail(res, 502, 'Playlist too large'); } chunks.push(n.value); }
+          const text = Buffer.concat(chunks).toString('utf8');
+          const body = text.includes('#EXT-X-') ? rewrite(text, r.finalUrl, meta.n ? '&n=' + encodeURIComponent(meta.n) + '&k=' + meta.k : '') : text;
+          let buf = Buffer.from(body); const hh = { ...SEC, 'Content-Type': ct || 'application/vnd.apple.mpegurl', 'Cache-Control': 'no-store', Vary: 'Accept-Encoding' };
+          if (buf.length > 1024 && acceptsEnc(req, 'gzip')) { const gz = await new Promise(rs => zlib.gzip(buf, { level: 5 }, (e, b) => rs(e ? null : b))); if (gz) { buf = gz; hh['Content-Encoding'] = 'gzip'; } }
+          hh['Content-Length'] = buf.length; res.writeHead(r.statusCode, hh);
+          return res.end(buf);
+        }
+        const o = { ...SEC, 'X-Accel-Buffering': 'no', 'Cache-Control': 'no-store' };
+        for (const k of ['content-type', 'content-length', 'content-range', 'accept-ranges']) if (r.headers[k]) o[k] = r.headers[k];
+        res.writeHead(r.statusCode, o);
+        res.write(head);
+        r.on('error', () => res.end()); r.pipe(res);
+        return;
+      }
+      if (r.statusCode === 200 && !r.headers['content-range'] && !r.headers['content-encoding'] && /^(application\/json|text\/|application\/(xml|x-mpegurl)|audio\/x-mpegurl)/i.test(ct) && acceptsEnc(req, 'gzip')) {
+        res.writeHead(200, { ...SEC, 'Content-Type': ct, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
+        const gz = zlib.createGzip({ level: 4 }); r.on('error', () => gz.end()); r.pipe(gz).pipe(res); return;
+      }
+      const out = { ...SEC, 'X-Accel-Buffering': 'no', 'Cache-Control': 'no-store' };
+      for (const k of ['content-type', 'content-length', 'content-range', 'accept-ranges']) if (r.headers[k]) out[k] = r.headers[k];
+      res.writeHead(r.statusCode, out);
+      let tp = ''; try { tp = new URL(target).pathname; } catch {}
+      const wantTx = u.searchParams.get('tx') === '1';
+      if (r.statusCode === 200 && !r.headers['content-length'] && (LIVE_TS.test(tp) || wantTx)) { pumpLive(res, r, target, hd, ac.signal, wantTx); return; }
+      r.on('error', () => res.end()); r.pipe(res);
+    } catch (e) { fail(res, 502, 'Proxy error: ' + e.message); }
+    return;
+  }
 
-/* ---- access code session: show who/when, and go back to the gate if access ended ---- */
-function expBanner(s,d){
- const b=$('exb'),key='mmn_exx';let off=false;try{off=localStorage.getItem(key)===new Date().toDateString()}catch(e){}
- const hide=h=>{b.hidden=h;document.body.classList.toggle('hasb',!h)};
- if(d>3||off){hide(true);return}
- $('exbt').textContent=d<=1?'Your access ends within a day. Ask for a renewal so you keep watching.':'Your access ends in '+d+' days. Ask for a renewal so you keep watching.';
- $('excopy').textContent='Copy renewal message';
- $('excopy').onclick=async()=>{const m='Hi, my MMN access'+(s.name?' ('+s.name+')':'')+' ends on '+new Date(s.expires).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+'. Please renew it.';try{await navigator.clipboard.writeText(m);$('excopy').textContent='Copied'}catch(e){prompt('Copy this message and send it to the owner:',m)}};
- $('exx').onclick=()=>{hide(true);try{localStorage.setItem(key,new Date().toDateString())}catch(e){}};
- hide(false)}
-async function checkSession(){
- if(!window.IPTV_PROXY)return;
- try{
-  const r=await fetch('/session',{cache:'no-store'});
-  if(r.status===401){const j=await r.json().catch(()=>({}));location.href='/gate?why='+encodeURIComponent(['expired','revoked','devices','paused','signedout'].includes(j.error)?j.error:'expired');return}
-  const s=await r.json();
-  const box=$('acc');if(!s.name){box.hidden=true;return}
-  let t=s.name;
-  if(s.expires){const d=Math.ceil((s.expires-Date.now())/86400000);t+=' · '+(d>90?'until '+new Date(s.expires).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}):d>1?d+' days left':d===1?'1 day left':'expires today');box.classList.toggle('soon',d<=3);expBanner(s,d)}
-  $('accT').textContent=t;box.hidden=false;if(!s.expires)$('exb').hidden=true;
- }catch(e){}
+  if (u.pathname === '/app' || /^\/h\/[A-Za-z0-9_-]{6,40}$/.test(u.pathname)) {
+    try { return sendStatic(req, res, staticPage('iptv-player.html', h => h.replace('<head>', '<head>\n<script>window.IPTV_PROXY=true</script>')), 'text/html; charset=utf-8'); } catch { return fail(res, 500, 'iptv-player.html not found'); }
+  }
+  fail(res, 404, 'Not found');
 }
-checkSession();setInterval(checkSession,300000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSession()});
-$('xout').onclick=()=>{try{localStorage.removeItem('iptv_xt')}catch(e){}acct=null;location.reload()};
-/* sign in automatically when this device has a saved login */
-(function(){
- let s=null;try{s=JSON.parse(localStorage.getItem('iptv_xt')||'null')}catch(e){}
- if(!s||!s.s||!s.u||!s.p)return;
- $('xs').value=s.s;$('xu').value=s.u;$('xp').value=s.p;$('xfmt').value=s.f||'m3u8';
- status('Signing in…');
- Promise.resolve($('xgo').onclick()).then(()=>{
-  if(!acct){status('Could not sign in automatically: '+($('xmsg').textContent||'unknown error')+' Open Xtream login to check your details.','err');setTimeout(()=>{if(!acct)status('')},9000)}
- });
-})();
-setView(false);render();renderCW();
-})();
-</script>
-</body>
-</html>
+server.keepAliveTimeout = 65000; server.headersTimeout = 66000;
+server.listen(PORT, '0.0.0.0', () => console.log('IPTV Player listening on :' + PORT + (gateOn() ? ' (access codes: ' + STORE.members.length + ')' : PASS ? ' (password protected)' : ' (NO PASSWORD OR ACCESS CODES SET)')));
