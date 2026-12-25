@@ -80,7 +80,7 @@ async function serveSrc(req, res, target) {
   const ac = new AbortController(); res.on('close', () => ac.abort());
   try {
     const hd = { 'User-Agent': UA, Accept: '*/*' }; if (req.headers.range) hd.Range = req.headers.range;
-    const r = await upstream(target, hd, ac.signal), out = {};
+    const r = await upVideo(target, hd, ac.signal), out = {};
     for (const k of ['content-type', 'content-length', 'content-range', 'accept-ranges']) if (r.headers[k]) out[k] = r.headers[k];
     res.writeHead(r.statusCode, out); r.on('error', () => res.end()); r.pipe(res);
   } catch { res.writeHead(502); res.end(); }
@@ -89,6 +89,7 @@ function audioRoute(u, res, target) {
   const whole = u.pathname === '/tracks' && !u.searchParams.get('at'), seen = whole && PROBED.get(target);
   const json = body => { res.writeHead(200, { ...SEC, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(body); };
   if (seen) return json(seen);
+  if (u.searchParams.get('seen')) return json('null');
   const { spawn } = require('child_process'), src = loopUrl(target), probe = u.pathname === '/tracks';
   const a = Math.min(31, Math.max(0, parseInt(u.searchParams.get('a'), 10) || 0)), ss = Math.max(0, +u.searchParams.get('t') || 0);
   const sn = parseInt(u.searchParams.get('s'), 10), sid = String(u.searchParams.get('sid') || '').slice(0, 40);
@@ -98,8 +99,8 @@ function audioRoute(u, res, target) {
     ? spawn('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-read_intervals', at + '%+#1', '-show_entries', 'packet=pts_time', '-of', 'csv=p=0', src.url])
     : probe
     ? spawn('ffprobe', ['-v', 'error', '-probesize', '2000000', '-analyzeduration', '500000', '-show_entries', 'format=duration:stream=codec_type,codec_name:stream_tags=language,title', '-of', 'json', src.url])
-    : spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-ss', String(ss), '-i', src.url, '-map', '0:v:0', '-map', '0:a:' + a,
-      '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-ac', '2', '-movflags', 'frag_keyframe+empty_moov+default_base_moof', '-f', 'mp4', 'pipe:1', ...subOut], { stdio: ['pipe', 'pipe', 'pipe', 'pipe'] });
+    : spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-probesize', '2000000', '-analyzeduration', '500000', '-ss', String(ss), '-i', src.url, '-map', '0:v:0', '-map', '0:a:' + a,
+      '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-ac', '2', '-movflags', 'frag_keyframe+empty_moov+default_base_moof', '-frag_duration', '500000', '-flush_packets', '1', '-f', 'mp4', 'pipe:1', ...subOut], { stdio: ['pipe', 'pipe', 'pipe', 'pipe'] });
   const kill = () => { try { ff.kill('SIGKILL'); } catch {} src.free(); };
   const timer = probe && setTimeout(kill, 25000);
   res.on('close', kill); ff.stderr.resume();
@@ -127,6 +128,45 @@ function audioRoute(u, res, target) {
       PROBED.set(target, body); json(body);
     } catch { if (!res.headersSent) fail(res, 502, 'Could not read the audio tracks'); }
   });
+}
+
+/* ---- faster opening and skipping for movies and episodes ---- */
+const VOD_PATH = /\/(movie|series)\//i, REDIR = new Map();
+async function upVideo(target, hd, signal) {          // remember the provider's redirect briefly: one round trip less per skip
+  const c = REDIR.get(target);
+  if (c && c.exp > Date.now()) {
+    const r = await upstream(c.url, hd, signal).catch(() => null);
+    if (r && r.statusCode < 400) return r;
+    if (r) r.resume(); REDIR.delete(target);
+  }
+  const r = await upstream(target, hd, signal);
+  if (VOD_PATH.test(target) && r.statusCode < 400 && r.finalUrl !== target) { if (REDIR.size > 500) REDIR.clear(); REDIR.set(target, { url: r.finalUrl, exp: Date.now() + 60000 }); }
+  return r;
+}
+/* Read the track list from the first bytes already on their way to the viewer: no delay, no second connection. */
+function sniff(r, target, range, head) {
+  if (!VOD_PATH.test(target) || PROBED.has(target) || (range && !/^bytes=0-/.test(range)) || r.statusCode >= 300) return;
+  const chunks = []; let n = 0, done = false;
+  const add = d => { if (done) return; chunks.push(d); n += d.length; if (n >= 1500000) run(); };
+  const run = () => {
+    if (done) return; done = true; r.removeListener('data', add);
+    const ff = require('child_process').spawn('ffprobe', ['-v', 'error', '-show_entries', 'format=duration:stream=codec_type,codec_name:stream_tags=language,title', '-of', 'json', 'pipe:0']);
+    let out = ''; ff.stdout.on('data', d => { out += d; }); ff.stderr.resume(); ff.stdin.on('error', () => {}); ff.on('error', () => {});
+    const timer = setTimeout(() => ff.kill('SIGKILL'), 10000);
+    ff.on('close', () => { clearTimeout(timer); const body = trackBody(out); if (body) remember(target, body); });
+    ff.stdin.end(Buffer.concat(chunks));
+  };
+  if (head) add(head);
+  r.on('data', add); r.on('end', run); r.on('close', run);
+}
+function remember(target, body) { if (PROBED.size >= 3000) PROBED.delete(PROBED.keys().next().value); PROBED.set(target, body); }
+function trackBody(out) {
+  try {
+    const j = JSON.parse(out), st = j.streams || [], tags = s => ({ lang: (s.tags || {}).language || '', title: (s.tags || {}).title || '' });
+    const tracks = st.filter(s => s.codec_type === 'audio').map(tags), duration = +(j.format || {}).duration || 0;
+    const subs = st.filter(s => s.codec_type === 'subtitle').map((s, i) => ({ i, text: /^(subrip|srt|ass|ssa|mov_text|webvtt|text)$/.test(s.codec_name), ...tags(s) })).filter(s => s.text);
+    return tracks.length && duration ? JSON.stringify({ duration, tracks, subs }) : '';
+  } catch { return ''; }
 }
 
 /* ---- live MPEG-TS keep-alive ----
@@ -880,7 +920,7 @@ async function handle(req, res) {
       if (req.headers.range) hd.Range = req.headers.range;
       const listAct = u.pathname === '/proxy' ? listActionOf(target) : '';
       if (listAct) { const hit = listGet(target); if (hit) return sendList(req, res, hit); }
-      const r = await upstream(target, hd, ac.signal);
+      const r = u.pathname === '/diag' ? await upstream(target, hd, ac.signal) : await upVideo(target, hd, ac.signal);
       if (u.pathname === '/diag') {
         const chunks = []; let n = 0;
         await new Promise(done => {
@@ -938,6 +978,7 @@ async function handle(req, res) {
         for (const k of ['content-type', 'content-length', 'content-range', 'accept-ranges']) if (r.headers[k]) o[k] = r.headers[k];
         res.writeHead(r.statusCode, o);
         res.write(head);
+        sniff(r, target, req.headers.range, head);
         r.on('error', () => res.end()); r.pipe(res);
         return;
       }
@@ -951,6 +992,7 @@ async function handle(req, res) {
       let tp = ''; try { tp = new URL(target).pathname; } catch {}
       const wantTx = u.searchParams.get('tx') === '1';
       if (r.statusCode === 200 && !r.headers['content-length'] && (LIVE_TS.test(tp) || wantTx)) { pumpLive(res, r, target, hd, ac.signal, wantTx); return; }
+      sniff(r, target, req.headers.range);
       r.on('error', () => res.end()); r.pipe(res);
     } catch (e) { fail(res, 502, 'Proxy error: ' + e.message); }
     return;
