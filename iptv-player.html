@@ -155,7 +155,7 @@ video.islive::-webkit-media-controls-timeline,video.islive::-webkit-media-contro
 .mm[open] .menu{display:flex}.ctl .mm .menu{top:auto;bottom:calc(100% + .4rem)}
 .mm .menu .ib{display:flex;align-items:center;justify-content:flex-start;gap:.7rem;width:auto;height:auto;padding:.65rem .8rem;border:0;background:none;white-space:nowrap}.mm .menu .ib:hover{background:var(--raise)}
 .mm .lbl{display:inline;font-weight:500}
-.mm .menu #pip,.mm .menu #hand,.mm .menu #vlc{display:flex}body:not(.pl) .mm .menu #hand{display:none}
+.mm .menu #pip,.mm .menu #hand{display:flex}body:not(.pl) .mm .menu #hand{display:none}
 #thr{display:grid}body.theatre #thr{background:var(--acc);border-color:var(--acc);color:#140e40}
 @media(min-width:901px){body.theatre main{grid-template-columns:minmax(0,1fr)}body.theatre .panel{display:none}body.theatre #vwrap,body.theatre .now{width:min(100%,calc((100dvh - 9rem)*16/9))}body.theatre.hasb #vwrap,body.theatre.hasb .now{width:min(100%,calc((100dvh - 12rem)*16/9))}}
 @media(max-width:900px){#thr{display:none}.mm .menu #pip{display:none}.ctl{overflow:visible;flex-wrap:wrap;justify-content:flex-end;gap:.3rem}.ctl .ib{width:2.3rem;height:2.3rem}.ctl .mm .menu{right:0}}
@@ -186,7 +186,7 @@ body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-ind
 #acc{display:flex;align-items:center;gap:.5rem}#acc a{margin:0}
 #accT{padding:.35rem .8rem;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--text)!important;text-decoration:none;font-size:.82rem}
 #acc.soon #accT{border-color:var(--err);color:var(--err)!important}
-#acc a[href="/logout"],#meM{color:var(--dim);text-decoration:none;font-size:.82rem}#acc a[href="/logout"]:hover{color:var(--text)}
+#meM{color:var(--dim);text-decoration:none;font-size:.82rem}
 .card:focus-visible{outline:0}
 @media(min-width:901px){
  body.browse .panel{display:grid;grid-template-columns:clamp(14.5rem,17vw,20rem) minmax(0,1fr);max-width:none;margin:0}
@@ -240,7 +240,7 @@ body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-ind
   <button class="pri" id="go">Load</button>
  </div>
  <div class="tools">
-      <span id="acc" hidden><a id="accT" href="/me" title="My access: devices, data used, sign in a TV"></a> <a id="meM" href="/me">My access</a> <a href="/logout">Sign out</a></span>
+      <span id="acc" hidden><a id="accT" href="/me" title="My access: devices, data used, sign in a TV"></a> <a id="meM" href="/me">My access</a></span>
   <button id="inst" hidden>Install app</button>
     <button id="xt">Xtream login</button>
   <details class="mm"><summary class="ib" aria-label="More options" title="More"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="menu"><button class="ib" id="file" title="Open playlist file" aria-label="Open playlist file"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span class="lbl">Open playlist file</span></button><button class="ib" id="paste" title="Paste M3U text" aria-label="Paste M3U text"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></svg><span class="lbl">Paste M3U text</span></button><button class="ib" id="kb" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts"><span style="font-weight:700">?</span><span class="lbl">Keyboard shortcuts</span></button></div></details>
@@ -283,7 +283,7 @@ body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-ind
     <button class="ib" id="next" title="Next channel (↓)" aria-label="Next channel"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 4 10 8-10 8zM19 4v16"/></svg></button>
     <button class="ib" id="thr" title="Hide or show the channel list (T)" aria-label="Hide or show the channel list"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg></button>
     <button class="ib" id="fs" title="Fullscreen (F)" aria-label="Fullscreen"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
-    <details class="mm"><summary class="ib" aria-label="More player options" title="More"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="menu"><button class="ib" id="pip" title="Picture in picture (P)" aria-label="Picture in picture"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="6" height="4" rx="1"/></svg><span class="lbl">Picture in picture</span></button><button class="ib" id="hand" title="Continue on another device" aria-label="Continue on another device"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="14" height="10" rx="2"/><path d="M8 19h2M6 15v4"/><rect x="17" y="9" width="5" height="11" rx="1.5"/></svg><span class="lbl">Continue on another device</span></button><button class="ib" id="vlc" title="Copy a link to open this channel in VLC" aria-label="Copy VLC link"><span style="font-weight:700;font-size:.8rem;letter-spacing:.3px">VLC</span><span class="lbl">Copy VLC link</span></button></div></details>
+    <details class="mm"><summary class="ib" aria-label="More player options" title="More"><svg class="i" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="menu"><button class="ib" id="pip" title="Picture in picture (P)" aria-label="Picture in picture"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="6" height="4" rx="1"/></svg><span class="lbl">Picture in picture</span></button><button class="ib" id="hand" title="Continue on another device" aria-label="Continue on another device"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="14" height="10" rx="2"/><path d="M8 19h2M6 15v4"/><rect x="17" y="9" width="5" height="11" rx="1.5"/></svg><span class="lbl">Continue on another device</span></button></div></details>
                    </div>
   </div>
  </section>
@@ -900,12 +900,6 @@ v.addEventListener('pause',()=>savePos(true));
 v.addEventListener('ended',()=>{if(sess&&sess.vod&&sess.meta)histSave(sess.meta,0,isFinite(v.duration)?v.duration:0,true)});
 addEventListener('pagehide',()=>savePos(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos(true)});
-$('vlc').onclick=async()=>{
- if(!sess){status('Play a channel first');setTimeout(()=>status(''),2500);return}
- let u=sess.orig;if(!sess.vod)u=u.replace(/\.m3u8(\?.*)?$/i,'.ts');
- try{await navigator.clipboard.writeText(u);status('VLC link copied. In VLC press Ctrl+N, paste, Play');setTimeout(()=>{if(v.paused===false||sess)status('')},4500)}
- catch(e){prompt('Copy this link. In VLC press Ctrl+N, paste it and click Play:',u)}
-};
 setInterval(()=>{ /* watchdog: never-started streams advance to the next mode; frozen picture reconnects */
  if(!sess||sess.vod)return;
  if(!sess.started){const mm=sess.modes[sess.k]||'';if(Date.now()-sess.lastTs>(/^(ts|tsalt|flv|tstx)$/.test(mm)?30000:12000))tryMode(sess.orig,sess.modes,sess.k+1);return}
