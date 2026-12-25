@@ -215,6 +215,21 @@ body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-ind
 .scope button{flex:1;border:0;background:none;border-radius:999px;padding:.3rem .5rem;font-size:.78rem;font-weight:600;color:var(--dim)}
 .scope button.on{background:var(--raise);color:var(--text)}
 @media(min-width:901px){body.browse .side .scope{order:0;margin:0 .8rem .5rem}body.browse .side .chips[data-gs]::before{content:"Results in"}}
+/* UX pass */
+.panel:has(#q:placeholder-shown) .scope{display:none}
+.lg[style],.poster[style]{background:hsl(var(--h) 38% 24%);color:hsl(var(--h) 90% 85%)}
+.lg::before{font-size:.9em}
+@media(max-width:900px){
+ body.watch .src{display:none}
+ body.watch .now{gap:.5rem}
+ body.watch #nlogo{display:none}
+ body.watch .meta{flex:1 1 calc(100% - 3.5rem)}
+ body.watch .panel .tabs{padding-top:.2rem}
+ body.watch .panel .find{margin:.5rem .7rem .3rem}
+ body.watch .panel .find input{padding-block:.5rem}
+ body.watch .panel .chips{flex:none;padding-inline:.7rem}
+ body.watch .panel:not(:has(.chip:nth-child(15))) .bar:has(#back[hidden]){display:none}
+}
 </style>
 </head>
 <body class="browse">
@@ -533,11 +548,11 @@ function render(){
  {const u=gridMode||curTab==='movies'||curTab==='series'?' titles':' channels',N=n=>n.toLocaleString();$('count').textContent=channels.length?(view.length===channels.length&&!fzNote?N(channels.length)+u:N(view.length)+' of '+N(channels.length)+fzNote):'';
  $('ctitle').textContent=mode==='recent'?'Recently watched':mode==='episodes'?'Episodes':(typeof TN!=='undefined'&&TN[curTab]||'Channels')+(g==='__fav'?' · Favorites':g?' · '+g:'');if(gs){$('count').textContent=N(view.length)+' results';$('ctitle').textContent='Results for “'+qraw+'”';$('empty').style.display=view.length?'none':'block';$('empty').textContent='No matches in any section.'}}
  let html=view.slice(0,limit).map(({c,i})=>{
-  const f=favs.has(c.url),ini=esc((c.name.match(/[A-Za-z0-9]/)||['•'])[0].toUpperCase());
+  const f=favs.has(c.url),ini=mark(c.name,c.group).ini;
   const img=c.logo?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(c.logo)+'" onload="this.classList.add(\'ok\')" onerror="this.remove()">':'';
   const fav='<button class="fav'+(f?' is':'')+'" data-f="'+i+'" aria-label="Favorite" aria-pressed="'+f+'">'+(f?'★':'☆')+'</button>';
-  if(gridMode)return '<li class="card'+(i===cur?' on':'')+'" tabindex="0" data-i="'+i+'"><span class="poster" data-ini="'+ini+'">'+img+fav+'</span><span class="n">'+esc(c.name)+'</span></li>';
-  return '<li tabindex="0" data-i="'+i+'"'+(i===cur?' class="on"':'')+'><span class="lg" data-ini="'+ini+'">'+img+'</span><span class="n">'+esc(c.name)+'<small>'+(gs?SL[secOf(c)]+' · ':'')+esc(c.group)+esc(rtxt(c))+'</small></span><span class="act">'+(i===cur?'<i class="eq"><b></b><b></b><b></b></i>':'')+fav+'</span></li>'}).join('');
+  if(gridMode)return '<li class="card'+(i===cur?' on':'')+'" tabindex="0" data-i="'+i+'"><span class="poster" style="--h:'+mark(c.name,c.group).h+'" data-ini="'+ini+'">'+img+fav+'</span><span class="n">'+esc(c.name)+'</span></li>';
+  return '<li tabindex="0" data-i="'+i+'"'+(i===cur?' class="on"':'')+'><span class="lg" style="--h:'+mark(c.name,c.group).h+'" data-ini="'+mark(c.name,c.group).ini+'">'+img+'</span><span class="n">'+esc(c.name)+'<small>'+(gs?SL[secOf(c)]+' · ':'')+esc(c.group)+esc(rtxt(c))+'</small></span><span class="act">'+(i===cur?'<i class="eq"><b></b><b></b><b></b></i>':'')+fav+'</span></li>'}).join('');
  list.className=gridMode?'grid':'';
  if(view.length>limit)html+='<li id="more" tabindex="0">Show more ('+(view.length-limit)+' left)</li>';
  list.innerHTML=html;
@@ -552,7 +567,10 @@ list.addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closes
 let gsaved=null,gsec='',gbusy=0,scope='all';try{scope=localStorage.getItem('mmn_scope')==='here'?'here':'all'}catch(e){}
 const SL={live:'Live TV',movies:'Movies',series:'Series'};
 const secOf=c=>c.sec||(c.kind==='live'?'live':c.kind==='series'?'series':'movies');
-function scopeUI(){[...$('scope').children].forEach(b=>b.classList.toggle('on',b.dataset.s===scope));$('q').placeholder=scope==='all'&&!$('scope').hidden?'Search everything':'Search this section'}
+function mark(name,group){const w=String(name).replace(/^[A-Z]{2,3}\s*[:|\-]\s*/,'').replace(/\b(U?HD|FHD|SD|4K|HEVC)\b/gi,'').match(/[\p{L}\p{N}]+/gu)||['•'];
+ const num=w.find(x=>/^\d{1,3}$/.test(x));let h=0;for(const ch of String(group||name))h=(h*31+ch.codePointAt(0))%360;
+ return {ini:(w[0][0]+(num&&num!==w[0]?num:w[1]?w[1][0]:'')).toUpperCase(),h}}
+function scopeUI(){[...$('scope').children].forEach(b=>b.classList.toggle('on',b.dataset.s===scope));$('q').placeholder=scope==='all'&&!$('scope').hidden?'Search all':'Search section'}
 function chipsG(cn,total){const mk=(k,l,n)=>'<button class="chip'+(gsec===k?' on':'')+'" data-s="'+k+'"><span>'+l+'</span><em>'+n.toLocaleString()+'</em></button>';
  $('chips').dataset.gs='1';$('chips').innerHTML=mk('','All results',total)+mk('live','Live TV',cn.live)+mk('movies','Movies',cn.movies)+mk('series','Series',cn.series)}
 function leaveGlobal(){const s=gsaved;gsaved=null;gsec='';if(mode!=='gsearch')return;mode='';
@@ -626,7 +644,7 @@ function playIndex(i){
  if(el){el.classList.add('on');const a=el.querySelector('.act');if(a)a.insertAdjacentHTML('afterbegin','<i class="eq"><b></b><b></b><b></b></i>')}
  playUrl(c.url,c.name,c.kind==='vod'||c.kind==='episode',c);
  $('sub').textContent=c.group;
- const n=$('nlogo');n.dataset.ini=(c.name.match(/[A-Za-z0-9]/)||['•'])[0].toUpperCase();
+ const n=$('nlogo');n.dataset.ini=mark(c.name,c.group).ini;n.style.setProperty('--h',mark(c.name,c.group).h);
  n.innerHTML=c.logo?'<img referrerpolicy="no-referrer" alt="" src="'+esc(c.logo)+'" onload="this.classList.add(\'ok\')" onerror="this.remove()">':'';
 }
 function playUrl(url,name,vod,meta){
@@ -801,7 +819,7 @@ function tryMode(orig,modes,k){
  if(k>=modes.length){
   if(window.IPTV_PROXY){status('Checking why this stream failed…');diagnose(orig).then(m=>{if(sess&&sess.orig===orig)status(m,'err')});}
   else{const mixed=location.protocol==='https:'&&orig.startsWith('http:');
-  status(mixed?'Blocked: this page is HTTPS but the stream is HTTP. Run the proxy server (see setup notes).':'Could not play this stream. It may be offline, geo-blocked, use an unsupported codec, or block browser access (CORS).','err');}
+  status(mixed?'Blocked: this page is HTTPS but the stream is HTTP. Run the proxy server (see setup notes).':'This stream won’t play. It may be offline or blocked in your region. Try another channel.','err');}
   return;
  }
  const m=modes[k],next=()=>tryMode(orig,modes,k+1);
