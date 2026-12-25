@@ -216,6 +216,7 @@ body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-ind
 .scope button.on{background:var(--raise);color:var(--text)}
 @media(min-width:901px){body.browse .side .scope{order:0;margin:0 .8rem .5rem}body.browse .side .chips[data-gs]::before{content:"Results in"}}
 /* UX pass */
+#list li .n small.path{color:var(--acc2);font-size:.9rem;font-weight:600;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .top .tools{margin-left:auto}
 .panel:has(#q:placeholder-shown) .scope{display:none}
 .lg[style],.poster[style]{background:hsl(var(--h) 38% 24%);color:hsl(var(--h) 90% 85%)}
@@ -533,7 +534,7 @@ function render(){
   const img=c.logo?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(c.logo)+'" onload="this.classList.add(\'ok\')" onerror="this.remove()">':'';
   const fav='<button class="fav'+(f?' is':'')+'" data-f="'+i+'" aria-label="Favorite" aria-pressed="'+f+'">'+(f?'★':'☆')+'</button>';
   if(gridMode)return '<li class="card'+(i===cur?' on':'')+'" tabindex="0" data-i="'+i+'"><span class="poster" style="--h:'+mark(c.name,c.group).h+'" data-ini="'+ini+'">'+img+fav+'</span><span class="n">'+esc(c.name)+'</span></li>';
-  return '<li tabindex="0" data-i="'+i+'"'+(i===cur?' class="on"':'')+'><span class="lg" style="--h:'+mark(c.name,c.group).h+'" data-ini="'+mark(c.name,c.group).ini+'">'+img+'</span><span class="n">'+esc(c.name)+'<small>'+(gs?SL[secOf(c)]+' · ':'')+esc(c.group)+esc(rtxt(c))+'</small></span><span class="act">'+(i===cur?'<i class="eq"><b></b><b></b><b></b></i>':'')+fav+'</span></li>'}).join('');
+  return '<li tabindex="0" data-i="'+i+'"'+(i===cur?' class="on"':'')+'><span class="lg" style="--h:'+mark(c.name,c.group).h+'" data-ini="'+mark(c.name,c.group).ini+'">'+img+'</span><span class="n">'+esc(c.name)+'<small'+(gs?' class="path"':'')+'>'+(gs?SL[secOf(c)]+' › ':'')+esc(c.group)+esc(rtxt(c))+'</small></span><span class="act">'+(i===cur?'<i class="eq"><b></b><b></b><b></b></i>':'')+fav+'</span></li>'}).join('');
  list.className=gridMode?'grid':'';
  if(view.length>limit)html+='<li id="more" tabindex="0">Show more ('+(view.length-limit)+' left)</li>';
  list.innerHTML=html;
@@ -624,7 +625,7 @@ function playIndex(i){
  const el=list.querySelector('li[data-i="'+i+'"]');
  if(el){el.classList.add('on');const a=el.querySelector('.act');if(a)a.insertAdjacentHTML('afterbegin','<i class="eq"><b></b><b></b><b></b></i>')}
  playUrl(c.url,c.name,c.kind==='vod'||c.kind==='episode',c);
- $('sub').textContent=c.group;
+ $('sub').textContent=mode==='episodes'?c.group:SL[secOf(c)]+' › '+c.group;
  const n=$('nlogo');n.dataset.ini=mark(c.name,c.group).ini;n.style.setProperty('--h',mark(c.name,c.group).h);
  n.innerHTML=c.logo?'<img referrerpolicy="no-referrer" alt="" src="'+esc(c.logo)+'" onload="this.classList.add(\'ok\')" onerror="this.remove()">':'';
 }
