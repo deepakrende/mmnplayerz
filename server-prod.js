@@ -69,6 +69,7 @@ function upstream(target, headers, signal, hops = 0) {
    ffmpeg/ffprobe read the file through a loopback URL, so every provider request still goes through upstream()
    and its private-address checks. Video is copied, only the chosen audio track is converted to AAC. */
 const SRC = new Map();
+const PROBED = new Map();   // track list per file, so a title is only read once
 const SUBS = new Map();   // subtitle text collected while a file plays
 function loopUrl(target) {
   const id = require('crypto').randomBytes(16).toString('hex'); SRC.set(id, target);
@@ -85,6 +86,9 @@ async function serveSrc(req, res, target) {
   } catch { res.writeHead(502); res.end(); }
 }
 function audioRoute(u, res, target) {
+  const whole = u.pathname === '/tracks' && !u.searchParams.get('at'), seen = whole && PROBED.get(target);
+  const json = body => { res.writeHead(200, { ...SEC, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(body); };
+  if (seen) return json(seen);
   const { spawn } = require('child_process'), src = loopUrl(target), probe = u.pathname === '/tracks';
   const a = Math.min(31, Math.max(0, parseInt(u.searchParams.get('a'), 10) || 0)), ss = Math.max(0, +u.searchParams.get('t') || 0);
   const sn = parseInt(u.searchParams.get('s'), 10), sid = String(u.searchParams.get('sid') || '').slice(0, 40);
@@ -93,7 +97,7 @@ function audioRoute(u, res, target) {
   const ff = at
     ? spawn('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-read_intervals', at + '%+#1', '-show_entries', 'packet=pts_time', '-of', 'csv=p=0', src.url])
     : probe
-    ? spawn('ffprobe', ['-v', 'error', '-show_entries', 'format=duration:stream=codec_type,codec_name:stream_tags=language,title', '-of', 'json', src.url])
+    ? spawn('ffprobe', ['-v', 'error', '-probesize', '2000000', '-analyzeduration', '500000', '-show_entries', 'format=duration:stream=codec_type,codec_name:stream_tags=language,title', '-of', 'json', src.url])
     : spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-ss', String(ss), '-i', src.url, '-map', '0:v:0', '-map', '0:a:' + a,
       '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-ac', '2', '-movflags', 'frag_keyframe+empty_moov+default_base_moof', '-f', 'mp4', 'pipe:1', ...subOut], { stdio: ['pipe', 'pipe', 'pipe', 'pipe'] });
   const kill = () => { try { ff.kill('SIGKILL'); } catch {} src.free(); };
@@ -118,8 +122,9 @@ function audioRoute(u, res, target) {
       const j = JSON.parse(out), tracks = (j.streams || []).filter(s => s.codec_type === 'audio').map(s => ({ lang: (s.tags || {}).language || '', title: (s.tags || {}).title || '' }));
       const subs = (j.streams || []).filter(s => s.codec_type === 'subtitle').map((s, i) => ({ i, text: /^(subrip|srt|ass|ssa|mov_text|webvtt|text)$/.test(s.codec_name), lang: (s.tags || {}).language || '', title: (s.tags || {}).title || '' })).filter(s => s.text);
       if (!tracks.length) throw 0;
-      res.writeHead(200, { ...SEC, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-      res.end(JSON.stringify({ duration: +(j.format || {}).duration || 0, tracks, subs }));
+      const body = JSON.stringify({ duration: +(j.format || {}).duration || 0, tracks, subs });
+      if (PROBED.size >= 3000) PROBED.delete(PROBED.keys().next().value);
+      PROBED.set(target, body); json(body);
     } catch { if (!res.headersSent) fail(res, 502, 'Could not read the audio tracks'); }
   });
 }
