@@ -65,6 +65,52 @@ function upstream(target, headers, signal, hops = 0) {
   });
 }
 
+/* ---- audio language switching for movies and episodes ----
+   ffmpeg/ffprobe read the file through a loopback URL, so every provider request still goes through upstream()
+   and its private-address checks. Video is copied, only the chosen audio track is converted to AAC. */
+const SRC = new Map();
+function loopUrl(target) {
+  const id = require('crypto').randomBytes(16).toString('hex'); SRC.set(id, target);
+  return { url: 'http://127.0.0.1:' + (PORT) + '/_src/' + id, free: () => SRC.delete(id) };
+}
+async function serveSrc(req, res, target) {
+  if (!target) { res.writeHead(404); return res.end(); }
+  const ac = new AbortController(); res.on('close', () => ac.abort());
+  try {
+    const hd = { 'User-Agent': UA, Accept: '*/*' }; if (req.headers.range) hd.Range = req.headers.range;
+    const r = await upstream(target, hd, ac.signal), out = {};
+    for (const k of ['content-type', 'content-length', 'content-range', 'accept-ranges']) if (r.headers[k]) out[k] = r.headers[k];
+    res.writeHead(r.statusCode, out); r.on('error', () => res.end()); r.pipe(res);
+  } catch { res.writeHead(502); res.end(); }
+}
+function audioRoute(u, res, target) {
+  const { spawn } = require('child_process'), src = loopUrl(target), probe = u.pathname === '/tracks';
+  const a = Math.min(31, Math.max(0, parseInt(u.searchParams.get('a'), 10) || 0)), ss = Math.max(0, +u.searchParams.get('t') || 0);
+  const ff = probe
+    ? spawn('ffprobe', ['-v', 'error', '-show_entries', 'format=duration:stream=codec_type:stream_tags=language,title', '-of', 'json', src.url])
+    : spawn('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-ss', String(ss), '-i', src.url, '-map', '0:v:0', '-map', '0:a:' + a,
+      '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-ac', '2', '-movflags', 'frag_keyframe+empty_moov+default_base_moof', '-f', 'mp4', 'pipe:1']);
+  const kill = () => { try { ff.kill('SIGKILL'); } catch {} src.free(); };
+  const timer = probe && setTimeout(kill, 25000);
+  res.on('close', kill); ff.stderr.resume();
+  ff.on('error', () => { src.free(); if (!res.headersSent) fail(res, 501, 'ffmpeg is not installed'); });
+  if (!probe) {
+    ff.stdout.once('data', d => { res.writeHead(200, { ...SEC, 'Content-Type': 'video/mp4', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' }); res.write(d); ff.stdout.pipe(res); });
+    ff.on('close', () => { src.free(); if (!res.headersSent) fail(res, 502, 'Could not read this file'); });
+    return;
+  }
+  let out = ''; ff.stdout.on('data', d => { out += d; });
+  ff.on('close', () => {
+    clearTimeout(timer); src.free();
+    try {
+      const j = JSON.parse(out), tracks = (j.streams || []).filter(s => s.codec_type === 'audio').map(s => ({ lang: (s.tags || {}).language || '', title: (s.tags || {}).title || '' }));
+      if (!tracks.length) throw 0;
+      res.writeHead(200, { ...SEC, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ duration: +(j.format || {}).duration || 0, tracks }));
+    } catch { if (!res.headersSent) fail(res, 502, 'Could not read the audio tracks'); }
+  });
+}
+
 /* ---- live MPEG-TS keep-alive ----
    Some Xtream panels close a live .ts connection every ~30s. Instead of letting the browser see the
    break (and freeze while it reconnects), reconnect to the provider here and keep feeding the SAME
@@ -754,6 +800,7 @@ const server = http.createServer((req, res) => {
 });
 async function handle(req, res) {
   const u = new URL(req.url, 'http://localhost');
+  if (u.pathname.startsWith('/_src/') && /^(::1|::ffff:127\.0\.0\.1|127\.0\.0\.1)$/.test(req.socket.remoteAddress)) return serveSrc(req, res, SRC.get(u.pathname.slice(6)));
   if (u.pathname === '/healthz') return fail(res, 200, 'ok');
   if (u.pathname === '/' || u.pathname === '/index.html') {
     try { return sendStatic(req, res, staticPage('landing.html'), 'text/html; charset=utf-8'); } catch { return fail(res, 500, 'landing.html not found'); }
@@ -786,7 +833,7 @@ async function handle(req, res) {
     return res.end(JSON.stringify(who ? { name: who.entry.name, expires: expOf(who.entry) === Infinity ? null : expOf(who.entry) } : { name: '', expires: null }));
   }
 
-  if (u.pathname === '/proxy' || u.pathname === '/diag') {
+  if (['/proxy', '/diag', '/tracks', '/remux'].includes(u.pathname)) {
     if (req.method !== 'GET') return fail(res, 405, 'GET only');
     req.socket.setNoDelay(true);
     const site = req.headers['sec-fetch-site'];
@@ -798,7 +845,7 @@ async function handle(req, res) {
     if (who && otherScreens(who) >= who.entry.screens) return fail(res, 429, 'This access code is already in use on another device');
     const target = u.searchParams.get('u') || '';
     const meta = { n: String(u.searchParams.get('n') || '').replace(/[\u0000-\u001f]/g, ' ').slice(0, 80), k: ['live', 'movie', 'episode'].includes(u.searchParams.get('k')) ? u.searchParams.get('k') : '' };
-    if (u.pathname !== '/proxy' || /player_api\.php/i.test(target) || !meta.k) meta.n = meta.k = '';
+    if ((u.pathname !== '/proxy' && u.pathname !== '/remux') || /player_api\.php/i.test(target) || !meta.k) meta.n = meta.k = '';
     const ac = new AbortController();
     conc.set(ip, (conc.get(ip) || 0) + 1);
     if (who) { streamInc(who, res); if (meta.n) trackView(who, meta); }
@@ -808,6 +855,7 @@ async function handle(req, res) {
     let done = false;
     const release = () => { if (!done) { done = true; const c = (conc.get(ip) || 1) - 1; c ? conc.set(ip, c) : conc.delete(ip); if (who) { streamDec(who, res); sample(); METERS.delete(sample); if (total >= 1e6) console.log('[usage] member=' + who.entry.name + ' MB=' + (total / 1e6).toFixed(1)); } } };
     res.on('close', () => { ac.abort(); release(); });
+    if (u.pathname === '/tracks' || u.pathname === '/remux') return audioRoute(u, res, target);
     try {
       const hd = { 'User-Agent': UA, Accept: '*/*' };
       if (req.headers.range) hd.Range = req.headers.range;
