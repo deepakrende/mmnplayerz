@@ -216,8 +216,10 @@ body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-ind
 .scope button.on{background:var(--raise);color:var(--text)}
 @media(min-width:901px){body.browse .side .scope{order:0;margin:0 .8rem .5rem}body.browse .side .chips[data-gs]::before{content:"Results in"}}
 /* UX pass */
+#subs{position:absolute;z-index:4;top:.9rem;left:.9rem;max-width:45%;background:rgba(11,16,32,.9);border:1px solid var(--line);border-radius:10px;padding:.45rem .6rem;font-weight:600}
+#subtext{position:absolute;z-index:2;left:5%;right:5%;bottom:13%;text-align:center;white-space:pre-line;pointer-events:none;color:#fff;font-weight:600;font-size:clamp(1rem,2.3vw,2rem);text-shadow:0 0 3px #000,0 0 3px #000,0 2px 4px #000}
 .audc{position:absolute;z-index:4;top:.9rem;right:.9rem;background:rgba(11,16,32,.9);border:1px solid var(--line);border-radius:10px;padding:.45rem .7rem;font-weight:600}
-#audbar{position:absolute;z-index:3;left:.9rem;right:.9rem;bottom:3.4rem;display:flex;gap:.6rem;align-items:center;background:#000a;border-radius:.6rem;padding:.3rem .6rem;font-size:.8rem}#audr{flex:1;accent-color:var(--acc)}
+#audbar{position:absolute;z-index:3;left:.9rem;right:.9rem;bottom:3.4rem;display:flex;gap:.6rem;align-items:center;background:#000a;border-radius:.6rem;padding:.3rem .6rem;font-size:.8rem}#audr{flex:1;min-width:0;accent-color:var(--acc)}#audbar{bottom:.7rem;color:#fff}#audbar button{border:0;background:none;padding:.3rem .5rem;min-width:2.2rem}#vwrap:not(.act):not(.paused) #audbar{opacity:0;pointer-events:none}#audbar:focus-within{opacity:1!important}
 #aud{position:absolute;z-index:4;top:.9rem;right:.9rem;max-width:45%;background:rgba(11,16,32,.9);border:1px solid var(--line);border-radius:10px;padding:.45rem .6rem;font-weight:600}
 #list li .n small.path{color:var(--acc2);font-size:.9rem;font-weight:600;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .top .tools{margin-left:auto}
@@ -268,9 +270,11 @@ body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-ind
    <pre id="dbg" hidden></pre>
    <div id="status" role="status"></div>
    <select id="aud" aria-label="Audio language" title="Audio language" hidden></select>
-   <button id="audb" class="audc" hidden>Audio language</button>
+   <button id="audb" class="audc" hidden>Audio &amp; subtitles</button>
    <select id="audt" class="audc" aria-label="Audio language" hidden></select>
-   <div id="audbar" hidden><input id="audr" type="range" min="0" max="1000" aria-label="Position"><span id="audl"></span></div>
+   <select id="subs" aria-label="Subtitles" hidden></select><input id="subfile" type="file" accept=".srt,.vtt" hidden>
+   <div id="subtext"></div>
+   <div id="audbar" hidden><button id="audp" aria-label="Play or pause">❚❚</button><input id="audr" type="range" min="0" max="1000" aria-label="Position"><span id="audl"></span><button id="audm" aria-label="Mute or unmute">🔊</button><button id="audf" aria-label="Fullscreen">⛶</button></div>
   </div>
   <div class="now">
    <button class="ib" id="vback" aria-label="Back to content" title="Back to content (Esc)"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -896,6 +900,23 @@ setInterval(()=>{ /* watchdog: never-started streams advance to the next mode; f
  if(v.paused||v.seeking)return;
  if(Date.now()-sess.lastTs>10000)reconnect('stalled');
 },2000);
+/* ---- subtitles: from inside the file (collected by the server) or an .srt/.vtt the viewer picks ---- */
+let cues=[],subN=-1,subId='',subFile=false,subSess=null;
+const secs=t=>t.replace(',','.').split(':').reduce((a,x)=>a*60+ +x,0);
+function parseSubs(text,off){return text.replace(/\r/g,'').split(/\n\n+/).map(block=>{const l=block.split('\n'),i=l.findIndex(x=>x.includes('-->'));if(i<0)return null;
+ const [a,b]=l[i].split('-->').map(x=>secs(x.trim().split(' ')[0]));return {a:a+off,b:b+off,t:l.slice(i+1).join('\n').replace(/<[^>]*>|\{[^}]*\}/g,'')}}).filter(c=>c&&c.t)}
+function subMenu(list){const names={hin:'Hindi',eng:'English',tel:'Telugu',tam:'Tamil',spa:'Spanish',ara:'Arabic',fre:'French',ger:'German'};
+ $('subs').innerHTML='<option value="-1">Subtitles: off</option>'+(list||[]).map(s=>'<option value="'+s.i+'">Subtitles: '+esc(s.title||names[s.lang]||s.lang||'Track '+(s.i+1))+'</option>').join('')+'<option value="file">Load subtitle file…</option>'}
+subMenu();
+$('subs').onchange=e=>{const x=e.target.value;if(x==='file'){$('subfile').click();e.target.value='-1';return}
+ subN=+x;subFile=false;cues=[];if(au)audPlay(v.currentTime)};
+$('subfile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{subN=-1;subFile=true;cues=parseSubs(t,0);if(!cues.length)status('No subtitles found in that file.','err')});e.target.value=''};
+setInterval(()=>{if(subSess!==sess){subSess=sess;cues=[];subN=-1;subFile=false;subMenu()}
+ $('subs').hidden=!(sess&&sess.vod);
+ const t=v.currentTime,c=cues.filter(c=>t>=c.a&&t<=c.b).map(c=>c.t).join('\n');if($('subtext').textContent!==c)$('subtext').textContent=c},250);
+setInterval(async()=>{if(!au||subN<0||!subId)return;const id=subId,base=au.base;
+ try{const r=await fetch('/subs?id='+id);if(r.ok){const t=await r.text();if(id===subId&&subN>=0)cues=parseSubs(t,base)}}catch(e){}},3000);
+
 /* ---- audio language: hls.js tracks, or the browser's own audioTracks (Safari and some TVs) ---- */
 function audList(){
  if(hls&&hls.audioTracks&&hls.audioTracks.length>1)return hls.audioTracks.map((t,i)=>({name:t.name||t.lang,on:i===hls.audioTrack,set:()=>hls.audioTrack=i}));
@@ -910,9 +931,13 @@ $('aud').onchange=e=>{const t=audList()[+e.target.value];if(t)t.set()};
 /* ---- server audio switching (MP4/MKV): the stream starts at `base`, so currentTime and duration are offset ---- */
 const MP=HTMLMediaElement.prototype,CT=Object.getOwnPropertyDescriptor(MP,'currentTime');
 let au=null;
-function audReset(){if(au){delete v.currentTime;delete v.duration;au=null}$('audbar').hidden=true;$('audt').hidden=true;v.classList.remove('islive')}
-function audPlay(t){if(!au||!sess)return;au.base=Math.max(0,Math.min(t,au.dur?au.dur-5:t));sess.lastTs=Date.now();status('Loading audio…');
- v.src=location.origin+'/remux?u='+encodeURIComponent(sess.orig)+'&a='+au.a+'&t='+au.base.toFixed(1)+'&k=episode&n='+encodeURIComponent($('title').textContent);
+function audReset(){if(au){delete v.currentTime;delete v.duration;au=null}$('audbar').hidden=true;$('audt').hidden=true;v.classList.remove('islive');v.controls=true}
+async function audPlay(t){if(!au||!sess)return;au.base=Math.max(0,Math.min(t,au.dur?au.dur-5:t));if(subN>=0&&!subFile)cues=[];
+ const me=au,n=me.n=(me.n||0)+1;v.onerror=null;v.removeAttribute('src');v.load();status('Loading…');
+ if(me.base>1){let k=0;try{k=(await(await fetch('/tracks?u='+encodeURIComponent(sess.orig)+'&at='+me.base.toFixed(1))).json()).key}catch(e){}
+  if(au!==me||me.n!==n)return;if(k>0&&k<=me.base+1)me.base=k}
+ sess.lastTs=Date.now();sess.lastTs=Date.now();status('Loading audio…');
+ v.src=location.origin+'/remux?u='+encodeURIComponent(sess.orig)+'&a='+au.a+'&t='+(au.base?au.base+.01:0).toFixed(3)+(subN>=0?'&s='+subN+'&sid='+(subId=Math.random().toString(36).slice(2,14)):'')+'&k=episode&n='+encodeURIComponent($('title').textContent);
  v.onerror=()=>status('This audio track could not be played. Pick another, or choose the episode again.','err');
  v.addEventListener('playing',()=>status(''),{once:true});v.play().catch(()=>{})}
 const audCut=()=>{if(au&&au.dur&&v.currentTime<au.dur-90){audPlay(v.currentTime);return true}return false};
@@ -924,16 +949,19 @@ $('audb').onclick=async()=>{
  au={a:Math.max(0,old),base:0,dur:j?j.duration:0,at};
  Object.defineProperty(v,'currentTime',{configurable:true,get:()=>au.base+CT.get.call(v),set:x=>{const n=x-au.base,b=v.buffered;for(let i=0;i<b.length;i++)if(n>=b.start(i)&&n<=b.end(i))return CT.set.call(v,n);audPlay(x)}});
  Object.defineProperty(v,'duration',{configurable:true,get:()=>au.dur||NaN});
- v.classList.add('islive');$('audbar').hidden=!au.dur;s.resumed=true;
+ v.classList.add('islive');$('audbar').hidden=!au.dur;v.controls=!au.dur;s.resumed=true;
  if(!j){audPlay(at);setTimeout(()=>status('Could not read the audio languages for this title.','err'),1500);return}
  const el=$('audt'),nm=(t,i)=>t.title||({hin:'Hindi',eng:'English',spa:'Spanish',tam:'Tamil',tel:'Telugu',fre:'French',ger:'German',ara:'Arabic',jpn:'Japanese',kor:'Korean'})[t.lang]||t.lang||'Track '+(i+1);
- el.innerHTML=j.tracks.map((t,i)=>'<option value="'+i+'">Audio: '+esc(nm(t,i))+'</option>').join('');el.value=au.a;el.hidden=j.tracks.length<2;
+ el.innerHTML=j.tracks.map((t,i)=>'<option value="'+i+'">Audio: '+esc(nm(t,i))+'</option>').join('');el.value=au.a;el.hidden=j.tracks.length<2;if(!subFile)subMenu(j.subs);$('subs').value=subN;
  audPlay(at);
 };
 $('audt').onchange=e=>{if(!au)return;au.a=+e.target.value;audPlay(v.currentTime)};
+$('audp').onclick=()=>v.paused?v.play():v.pause();
+$('audm').onclick=()=>{v.muted=!v.muted};
+$('audf').onclick=()=>$('fs').click();
 $('audr').onchange=e=>{if(au)v.currentTime=au.dur*e.target.value/1000};
 setInterval(()=>{$('audb').hidden=!(window.IPTV_PROXY&&sess&&sess.vod&&$('audt').hidden&&$('aud').hidden);
- if(au&&au.dur){if(document.activeElement!==$('audr'))$('audr').value=1000*v.currentTime/au.dur;$('audl').textContent=fmtT(v.currentTime)+' / '+fmtT(au.dur)}},500);
+ if(au&&au.dur){$('audp').textContent=v.paused?'▶':'❚❚';$('audm').textContent=v.muted?'🔇':'🔊';if(document.activeElement!==$('audr'))$('audr').value=1000*v.currentTime/au.dur;$('audl').textContent=fmtT(v.currentTime)+' / '+fmtT(au.dur)}},500);
 
 v.addEventListener('ended',()=>{if(!sess||audCut())return;if(sess.vod){if(mode==='episodes')step(1)}else reconnect('stream ended')});
 addEventListener('online',()=>{if(sess&&!sess.vod)reconnect('back online')});
