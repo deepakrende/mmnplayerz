@@ -216,6 +216,8 @@ body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-ind
 .scope button.on{background:var(--raise);color:var(--text)}
 @media(min-width:901px){body.browse .side .scope{order:0;margin:0 .8rem .5rem}body.browse .side .chips[data-gs]::before{content:"Results in"}}
 /* UX pass */
+.audc{position:absolute;z-index:4;top:.9rem;right:.9rem;background:rgba(11,16,32,.9);border:1px solid var(--line);border-radius:10px;padding:.45rem .7rem;font-weight:600}
+#audbar{position:absolute;z-index:3;left:.9rem;right:.9rem;bottom:3.4rem;display:flex;gap:.6rem;align-items:center;background:#000a;border-radius:.6rem;padding:.3rem .6rem;font-size:.8rem}#audr{flex:1;accent-color:var(--acc)}
 #aud{position:absolute;z-index:4;top:.9rem;right:.9rem;max-width:45%;background:rgba(11,16,32,.9);border:1px solid var(--line);border-radius:10px;padding:.45rem .6rem;font-weight:600}
 #list li .n small.path{color:var(--acc2);font-size:.9rem;font-weight:600;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .top .tools{margin-left:auto}
@@ -266,6 +268,9 @@ body>#status{position:fixed;top:4.8rem;left:50%;transform:translateX(-50%);z-ind
    <pre id="dbg" hidden></pre>
    <div id="status" role="status"></div>
    <select id="aud" aria-label="Audio language" title="Audio language" hidden></select>
+   <button id="audb" class="audc" hidden>Audio language</button>
+   <select id="audt" class="audc" aria-label="Audio language" hidden></select>
+   <div id="audbar" hidden><input id="audr" type="range" min="0" max="1000" aria-label="Position"><span id="audl"></span></div>
   </div>
   <div class="now">
    <button class="ib" id="vback" aria-label="Back to content" title="Back to content (Esc)"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -635,7 +640,7 @@ function playUrl(url,name,vod,meta){
  savePos(true);
  $('title').textContent=name;$('sub').textContent='Direct stream';$('nlogo').innerHTML='';$('nlogo').dataset.ini='▶';$('live').hidden=true;setView(true);document.title=name+' · MMN';
  const modes=guess(url);if(TX.has(url)&&!modes.includes('tstx'))modes.unshift('tstx');
- lastErr='';clearInterval(cush);cush=0;v.classList.remove('islive');sess={orig:url,modes,k:0,started:false,fails:0,lastTs:Date.now(),lastT:-1,vod:!!vod,meta:meta||null,resumeAt:0,resumed:false,logged:false,guard:0};
+ lastErr='';clearInterval(cush);cush=0;v.classList.remove('islive');audReset();sess={orig:url,modes,k:0,started:false,fails:0,lastTs:Date.now(),lastT:-1,vod:!!vod,meta:meta||null,resumeAt:0,resumed:false,logged:false,guard:0};
  if(meta&&vod){const h=histGet(url);if(h&&!h.done&&h.t>=15&&h.d-h.t>=30)sess.resumeAt=h.t;if(meta.pos>=5)sess.resumeAt=meta.pos}
  tryMode(url,modes,0);
 }
@@ -855,6 +860,7 @@ if(DBG){$('dbg').hidden=false;setInterval(()=>{let a=0;try{const b=v.buffered;if
 function reconnect(why){
  dlog('reconnect: '+why);
  if(!sess)return;
+ if(au){if(++sess.fails<=6)audPlay(v.currentTime);return}
  if(++sess.fails>6){status('Stream keeps dropping. The channel may be offline, or your provider limits simultaneous connections.','err');sess=null;return}
  status('Reconnecting… ('+why+')');
  const s=sess,k=s.k;s.started=false;
@@ -881,7 +887,7 @@ function savePos(force){
 }
 v.addEventListener('timeupdate',()=>savePos(false));
 v.addEventListener('pause',()=>savePos(true));
-v.addEventListener('ended',()=>{if(sess&&sess.vod&&sess.meta)histSave(sess.meta,0,isFinite(v.duration)?v.duration:0,true)});
+v.addEventListener('ended',()=>{if(au&&au.dur&&v.currentTime<au.dur-90)return;if(sess&&sess.vod&&sess.meta)histSave(sess.meta,0,isFinite(v.duration)?v.duration:0,true)});
 addEventListener('pagehide',()=>savePos(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)savePos(true)});
 setInterval(()=>{ /* watchdog: never-started streams advance to the next mode; frozen picture reconnects */
@@ -901,7 +907,35 @@ setInterval(()=>{const el=$('aud'),l=audList(),sig=l.map(t=>t.name+(t.on?'*':'')
  el.hidden=!l.length;el.innerHTML=l.map((t,i)=>'<option value="'+i+'"'+(t.on?' selected':'')+'>Audio: '+esc(t.name||'Track '+(i+1))+'</option>').join('')},1000);
 $('aud').onchange=e=>{const t=audList()[+e.target.value];if(t)t.set()};
 
-v.addEventListener('ended',()=>{if(!sess)return;if(sess.vod){if(mode==='episodes')step(1)}else reconnect('stream ended')});
+/* ---- server audio switching (MP4/MKV): the stream starts at `base`, so currentTime and duration are offset ---- */
+const MP=HTMLMediaElement.prototype,CT=Object.getOwnPropertyDescriptor(MP,'currentTime');
+let au=null;
+function audReset(){if(au){delete v.currentTime;delete v.duration;au=null}$('audbar').hidden=true;$('audt').hidden=true;v.classList.remove('islive')}
+function audPlay(t){if(!au||!sess)return;au.base=Math.max(0,Math.min(t,au.dur?au.dur-5:t));sess.lastTs=Date.now();status('Loading audio…');
+ v.src=location.origin+'/remux?u='+encodeURIComponent(sess.orig)+'&a='+au.a+'&t='+au.base.toFixed(1)+'&k=episode&n='+encodeURIComponent($('title').textContent);
+ v.onerror=()=>status('This audio track could not be played. Pick another, or choose the episode again.','err');
+ v.addEventListener('playing',()=>status(''),{once:true});v.play().catch(()=>{})}
+const audCut=()=>{if(au&&au.dur&&v.currentTime<au.dur-90){audPlay(v.currentTime);return true}return false};
+$('audb').onclick=async()=>{
+ if(!sess||!sess.vod)return;const s=sess,at=v.currentTime,old=au?au.a:-1;
+ v.onerror=null;v.pause();audReset();v.removeAttribute('src');v.load();status('Reading audio languages…');   /* free the provider connection first */
+ let j=null;try{const r=await fetch('/tracks?u='+encodeURIComponent(s.orig));if(r.ok)j=await r.json()}catch(e){}
+ if(sess!==s)return;
+ au={a:Math.max(0,old),base:0,dur:j?j.duration:0,at};
+ Object.defineProperty(v,'currentTime',{configurable:true,get:()=>au.base+CT.get.call(v),set:x=>{const n=x-au.base,b=v.buffered;for(let i=0;i<b.length;i++)if(n>=b.start(i)&&n<=b.end(i))return CT.set.call(v,n);audPlay(x)}});
+ Object.defineProperty(v,'duration',{configurable:true,get:()=>au.dur||NaN});
+ v.classList.add('islive');$('audbar').hidden=!au.dur;s.resumed=true;
+ if(!j){audPlay(at);setTimeout(()=>status('Could not read the audio languages for this title.','err'),1500);return}
+ const el=$('audt'),nm=(t,i)=>t.title||({hin:'Hindi',eng:'English',spa:'Spanish',tam:'Tamil',tel:'Telugu',fre:'French',ger:'German',ara:'Arabic',jpn:'Japanese',kor:'Korean'})[t.lang]||t.lang||'Track '+(i+1);
+ el.innerHTML=j.tracks.map((t,i)=>'<option value="'+i+'">Audio: '+esc(nm(t,i))+'</option>').join('');el.value=au.a;el.hidden=j.tracks.length<2;
+ audPlay(at);
+};
+$('audt').onchange=e=>{if(!au)return;au.a=+e.target.value;audPlay(v.currentTime)};
+$('audr').onchange=e=>{if(au)v.currentTime=au.dur*e.target.value/1000};
+setInterval(()=>{$('audb').hidden=!(window.IPTV_PROXY&&sess&&sess.vod&&$('audt').hidden&&$('aud').hidden);
+ if(au&&au.dur){if(document.activeElement!==$('audr'))$('audr').value=1000*v.currentTime/au.dur;$('audl').textContent=fmtT(v.currentTime)+' / '+fmtT(au.dur)}},500);
+
+v.addEventListener('ended',()=>{if(!sess||audCut())return;if(sess.vod){if(mode==='episodes')step(1)}else reconnect('stream ended')});
 addEventListener('online',()=>{if(sess&&!sess.vod)reconnect('back online')});
 
 /* ---------- Controls ---------- */
